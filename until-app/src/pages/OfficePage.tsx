@@ -159,6 +159,7 @@ export function OfficePage() {
       <div className={`desk sealed${proofs ? ' settled' : ''}`} aria-busy={!proofs}>
         <h1 className="sealed-title" role="status">{proofs && <>{said[0]}<br />{said[1]}</>}</h1>
         <Envelope ref={envelope} still={!!proofs} />
+        <p className="writes" role="status">{!proofs && common.writing}</p>
         <div className="after" inert={!proofs}>
           <dl className="facts">
             <div><dt>{desk.kind === 'one' ? w.file : w.files}</dt><dd>{desk.kind === 'one' ? plainText(desk.file.name) : count(desk.files.length)}</dd></div>

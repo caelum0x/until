@@ -3,7 +3,8 @@
 // It can never change what was signed: every call is verified by SealBook.
 import http from 'node:http';
 import { gzipSync } from 'node:zlib';
-import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename, stat } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -354,12 +355,25 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.mp4': 'video/mp4',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
   '.wasm': 'application/wasm',
   '.woff2': 'font/woff2',
 };
+
+/** A film is sent in pieces: a phone asks for the end of it first and plays nothing without an answer to that. */
+async function film(req, res, filePath) {
+  const size = (await stat(filePath).catch(() => null))?.size;
+  if (!size) return notFound(res);
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? ''), asked = m && (m[1] || m[2]);
+  const from = !asked ? 0 : m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2])), to = asked && m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (from > to || from >= size) { res.writeHead(416, { 'content-range': `bytes */${size}` }); return res.end(); }
+  res.writeHead(asked ? 206 : 200, { 'content-type': 'video/mp4', 'content-length': to - from + 1, 'accept-ranges': 'bytes', 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=300', ...(asked ? { 'content-range': `bytes ${from}-${to}/${size}` } : {}) });
+  if (req.method === 'HEAD') return res.end();
+  createReadStream(filePath, { start: from, end: to }).on('error', () => res.destroy()).pipe(res);
+}
 
 async function serveStatic(req, res, url) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return fail(res, 405, 'bad-args', 'method not allowed');
@@ -371,6 +385,7 @@ async function serveStatic(req, res, url) {
   const safe = path.normalize(p).replace(/^(\.\.[/\\])+/, '');
   const filePath = path.join(DIST, safe);
   if (!filePath.startsWith(DIST)) return fail(res, 403, 'bad-args', 'forbidden');
+  if (path.extname(filePath) === '.mp4') return film(req, res, filePath);
   let data;
   try {
     data = await readFile(filePath);

@@ -4812,24 +4812,28 @@ function verifyPaper2(publicKey, signature, digest) {
 // lib/src/authority.mjs
 var same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 var keyHash = (pk) => bytesToHex(keccak_256(hexToBytes(pk, ML_PK_LEN2)));
-function whyNot(signer, chain) {
+function judge(signer, chain) {
+  const no = (missing) => ({ missing, permits: null });
   const first = signer.first ?? keyHash(signer.dailyPk);
   const paperPk = hexToBytes(signer.paperPk, SLH_PK_LEN2);
-  if (!same(bytesToHex(keccak_256(concatBytes(hexToBytes(first, 32), paperPk))), signer.id)) return "signer.id does not match the two public keys";
+  if (!same(bytesToHex(keccak_256(concatBytes(hexToBytes(first, 32), paperPk))), signer.id)) return no("signer.id does not match the two public keys");
   const because = Array.isArray(signer.because) ? signer.because : [];
-  if (because.length > 4) return "signer.because is too long";
+  if (because.length > 4) return no("signer.because is too long");
   const isDaily = (pk) => same(keyHash(pk), first) || because.some((b) => b.is === "changed" && same(b.newDailyPk, pk) && verifyPaper2(
     paperPk,
     hexToBytes(b.paperSig, SLH_SIG_LEN2),
     digestRotate({ ...chain, signerId: signer.id, newDailyPk: b.newDailyPk, epoch: b.epoch })
   ));
-  const isClerk = (pk) => because.some((b) => b.is === "appointed" && same(b.clerkPk, pk) && isDaily(b.dailyPk) && verifyDaily2(
+  const appoints = (b, pk) => b.is === "appointed" && same(b.clerkPk, pk) && isDaily(b.dailyPk) && verifyDaily2(
     hexToBytes(b.dailyPk, ML_PK_LEN2),
     hexToBytes(b.dailySig, ML_SIG_LEN2),
     digestAppoint({ ...chain, signerId: signer.id, clerkPk: b.clerkPk, until: b.until, maxDocuments: b.maxDocuments, nonce: b.nonce })
-  ));
-  return isDaily(signer.dailyPk) || isClerk(signer.dailyPk) ? null : "this key was never put in place by the signer";
+  );
+  if (isDaily(signer.dailyPk)) return { missing: null, permits: null };
+  const permits = because.filter((b) => appoints(b, signer.dailyPk));
+  return permits.length ? { missing: null, permits } : no("this key was never put in place by the signer");
 }
+var whyNot = (signer, chain) => judge(signer, chain).missing;
 
 // lib/src/verify.mjs
 function hex32(value, what) {
@@ -4883,8 +4887,11 @@ function verify(proof, bytes, opts = {}) {
     if (dailyPk.length !== ML_PK_LEN2) bad("signer.dailyPk has the wrong length");
     if (!Number.isInteger(chain.id) || chain.id <= 0) bad("chain.id missing");
     if (!/^0x[0-9a-fA-F]{40}$/.test(String(chain.contract || ""))) bad("chain.contract missing");
-    const missing = whyNot(signer, { chainId: chain.id, contract: chain.contract });
-    if (missing) bad(missing);
+    const judged = judge(signer, { chainId: chain.id, contract: chain.contract });
+    if (judged.missing) bad(judged.missing);
+    else if (judged.permits && !judged.permits.some((p) => count <= Number(p.maxDocuments) && Number(chain.time) <= Number(p.until))) {
+      bad("the clerk went beyond what the office allowed");
+    }
     const digest = digestSeal({
       chainId: chain.id,
       contract: chain.contract,
@@ -4930,7 +4937,7 @@ async function rpcCall(rpcUrl, method, params) {
 function wordsOf(hex) {
   const raw = hexToBytes(hex);
   const out = [];
-  for (let i = 0; i + 32 <= raw.length; i += 32) out.push(BigInt("0x" + Buffer.from(raw.slice(i, i + 32)).toString("hex")));
+  for (let i = 0; i + 32 <= raw.length; i += 32) out.push(BigInt(bytesToHex(raw.slice(i, i + 32))));
   return out;
 }
 function encodeCheckCall(sealId, leafHex, pathHex) {

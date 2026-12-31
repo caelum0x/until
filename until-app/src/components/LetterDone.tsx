@@ -63,6 +63,7 @@ export const LetterDone = forwardRef<HTMLDivElement, Props>(function LetterDone(
     <div className={`desk sealed${settled ? ' settled' : ''}`} aria-busy={!settled}>
       <h1 className="sealed-title" role="status">{settled && <>{w.sealed[0]}<br />{w.sealed[1]}</>}</h1>
       <Envelope ref={envelope} still={settled} />
+      <p className="writes" role="status">{!settled && w.writing}</p>
       <div className="after" inert={!settled}>
         <dl className="facts">
           <div><dt>{w.signed}</dt><dd>{when}</dd></div>

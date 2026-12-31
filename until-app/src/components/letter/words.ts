@@ -11,6 +11,8 @@ interface Words {
   seal: string;
   under: string;
   sealed: [string, string];
+  /** Shown only when the chain takes its time. */
+  writing: string;
   signed: string;
   by: string;
   byKey: string;
@@ -45,6 +47,7 @@ const ON_PHONE: Record<Lang, Words> = {
     seal: 'Seal it',
     under: 'Stays on this phone. No account.',
     sealed: ['Sealed.', 'See you in 2050.'],
+    writing: 'Writing it in the book.',
     signed: 'Signed',
     by: 'By',
     byKey: 'a key made on this phone',
@@ -77,6 +80,7 @@ const ON_PHONE: Record<Lang, Words> = {
     seal: 'Mühürle',
     under: 'Bu telefonda kalır. Hesap yok.',
     sealed: ['Mühürlendi.', '2050’de görüşürüz.'],
+    writing: 'Deftere yazılıyor.',
     signed: 'İmza tarihi',
     by: 'İmzalayan',
     byKey: 'bu telefonda yapılan bir anahtar',

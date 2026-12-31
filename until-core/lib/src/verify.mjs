@@ -128,7 +128,7 @@ async function rpcCall(rpcUrl, method, params) {
 function wordsOf(hex) {
   const raw = hexToBytes(hex);
   const out = [];
-  for (let i = 0; i + 32 <= raw.length; i += 32) out.push(BigInt('0x' + Buffer.from(raw.slice(i, i + 32)).toString('hex')));
+  for (let i = 0; i + 32 <= raw.length; i += 32) out.push(BigInt(bytesToHex(raw.slice(i, i + 32))));
   return out;
 }
 
