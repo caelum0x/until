@@ -1,0 +1,2 @@
+:root{--desk:#e9e3d8;--desk-low:#dcd4c6;--desk-high:#f1ece2;--paper:#fdfaf3;--ink:#1d1b18;--soft:#7b7367;--line:#cfc5b3;--wax:#a5231d;--read:Newsreader,Georgia,serif;--press:Inter,system-ui,sans-serif;--edge:28px;--ease:cubic-bezier(.2,.8,.2,1)}
+@media (prefers-color-scheme:dark){:root{--desk:#1a1815;--desk-low:#13110f;--desk-high:#221f1b;--paper:#f4efe4;--ink:#efe9dd;--soft:#9a9184;--line:#3a352d}}

@@ -1,0 +1,10 @@
+// The wax seal: one drop of red, the year pressed into it. Drawn once, used as button, on the envelope and on the picture.
+export const WAX_SVG = (size: number, year = true) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="${size}" height="${size}">
+<defs><filter id="wax" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="9" result="d"/><feGaussianBlur in="d" stdDeviation="2.4" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant=".5" specularExponent="34" lighting-color="#ffd9cf" result="s"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="s" in2="d" operator="in" result="s2"/><feDiffuseLighting in="b" surfaceScale="4" diffuseConstant="1.05" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting><feComposite in="d" in2="l" operator="arithmetic" k1="1.08" k2=".06" k3="0" k4="0" result="m"/><feComposite in="s2" in2="m" operator="arithmetic" k1="0" k2=".55" k3=".86"/></filter></defs>
+<g filter="url(#wax)"><path d="M60 5c14-1 24 6 33 13 11 7 20 17 21 31 2 13-1 25-8 36-6 11-15 21-28 26-13 4-27 5-39-1C27 105 16 96 10 84 4 72 4 58 8 46 12 33 20 22 31 14 40 8 49 6 60 5z" fill="#a01d17"/></g>
+<g fill="none" stroke-width="2.6"><circle cx="59.2" cy="59.2" r="36" stroke="#5b0b08" opacity=".75"/><circle cx="60.9" cy="60.9" r="36" stroke="#e0685c" opacity=".55"/><circle cx="60" cy="60" r="36" stroke="#8c1712"/></g>
+${year ? `<g text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="28" font-weight="600" letter-spacing="-.5"><text x="59.1" y="68.6" fill="#520906" opacity=".9">2050</text><text x="60.9" y="70.4" fill="#e8796d" opacity=".75">2050</text><text x="60" y="69.5" fill="#85140f">2050</text></g>` : ''}</svg>`;
+
+export function Wax({ size, className = '' }: { size: number; className?: string }) {
+  return <span className={`wax ${className}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: WAX_SVG(size) }} />;
+}

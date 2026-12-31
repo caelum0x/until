@@ -1,0 +1,23 @@
+{
+  "name": "until-core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "UNTIL: post-quantum signatures that outlive the computers we have",
+  "dependencies": {
+    "@noble/post-quantum": "^0.8.2",
+    "@noble/hashes": "^2.0.0",
+    "@noble/curves": "^2.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "bin": {
+    "until": "bin/until.mjs"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs && node scripts/build-verify.mjs",
+    "keys": "node bin/until.mjs keys"
+  }
+}

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en" data-self-sha256="0000000000000000000000000000000000000000000000000000000000000000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNTIL - check a proof</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #16181d; --muted: #5b6270; --line: #e2e0da;
+    --accent: #1f4fd8; --good: #0f6d3c; --bad: #a1251b; --warn: #8a5a00;
+    --good-bg: #e9f5ee; --bad-bg: #fbecea; --warn-bg: #fbf3e2; --accent-bg: #e9effc;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101216; --panel: #171a20; --ink: #eceef2; --muted: #9aa2b1; --line: #2a2f39;
+      --accent: #7ea0ff; --good: #6fd39c; --bad: #ff8a7d; --warn: #e3b45c;
+      --good-bg: #12261c; --bad-bg: #2a1714; --warn-bg: #2a2110; --accent-bg: #1a2238;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 20px 64px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 24px; }
+  h1 { font-size: 26px; letter-spacing: 0.04em; margin: 0; font-weight: 700; }
+  .tag { color: var(--muted); font-size: 15px; }
+  .self { margin-left: auto; font: 12px var(--mono); color: var(--muted); }
+  .self code { color: var(--ink); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 16px; }
+  .drop { border: 1.5px dashed var(--line); border-radius: 10px; padding: 26px 18px; text-align: center; transition: border-color 120ms, background 120ms; }
+  .drop.over { border-color: var(--accent); background: var(--accent-bg); }
+  .drop h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+  .drop p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  button, .filebtn { font: inherit; cursor: pointer; border-radius: 7px; padding: 8px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  button.primary, .filebtn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:focus-visible, .filebtn:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  input[type=file] { position: absolute; left: -9999px; }
+  .files { margin-top: 14px; font-size: 14px; color: var(--muted); text-align: left; }
+  .files li { word-break: break-all; }
+  .verdict { font-size: 19px; font-weight: 650; margin: 0 0 6px; }
+  .verdict.good { color: var(--good); } .verdict.bad { color: var(--bad); } .verdict.warn { color: var(--warn); }
+  .reasons { margin: 8px 0 0; padding-left: 20px; }
+  .reasons li { color: var(--bad); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 5px 16px; margin: 0; }
+  dt { color: var(--muted); font-size: 13px; } dd { margin: 0; font: 13px/1.5 var(--mono); word-break: break-all; }
+  h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  details { margin-top: 12px; } summary { cursor: pointer; color: var(--muted); }
+  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 12px; overflow: auto; font: 12px/1.5 var(--mono); }
+  .limits { color: var(--muted); font-size: 14px; }
+  .limits strong { color: var(--ink); }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge.good { background: var(--good-bg); color: var(--good); } .badge.bad { background: var(--bad-bg); color: var(--bad); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); } .badge.neutral { background: var(--accent-bg); color: var(--accent); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>UNTIL</h1>
+    <span class="tag">Signatures that outlive the computers we have</span>
+    <span class="self">file sha256 <code id="self-hash">-</code> <button id="hash-self" type="button" style="padding:2px 8px;font-size:12px">check</button></span>
+  </header>
+
+  <section class="panel">
+    <div class="drop" id="drop" tabindex="0" aria-label="Drop a proof file and its document">
+      <h2>Check a proof</h2>
+      <p>Drop the <code>.until</code> proof file together with its document here. Nothing leaves this device.</p>
+      <div class="row" style="justify-content:center">
+        <label class="filebtn primary" for="files">Choose files</label>
+        <input id="files" type="file" multiple>
+      </div>
+      <ul class="files" id="filelist"></ul>
+    </div>
+    <div id="status" role="status" aria-live="polite" style="margin-top:14px"></div>
+  </section>
+
+  <section class="panel hidden" id="result">
+    <p class="verdict" id="verdict"></p>
+    <ul class="reasons" id="reasons"></ul>
+    <div id="details"></div>
+    <div id="chainbox" class="hidden" style="margin-top:12px">
+      <h3>Chain</h3>
+      <div class="row">
+        <input id="rpc" type="text" value="https://rpc.xlayer.tech" aria-label="RPC address" style="flex:1;min-width:220px;padding:8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px var(--mono)">
+        <button id="check-chain" type="button">Check on chain</button>
+      </div>
+      <p id="chain-result" role="status" aria-live="polite" style="margin:10px 0 0;font-size:14px"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>What this proves</h3>
+    <p class="limits">
+      <strong>This document here</strong> has the sha256 written in the proof, belongs to the sealed Merkle root,
+      and the two signatures match the signer's keys, this chain id and this contract address.
+      Every number above was recomputed in this page, offline.
+      It does <strong>not</strong> prove the signer told the truth, it does not promise these
+      mathematics stay unbroken for ever (lattices for the daily key, hash functions for the paper key),
+      and it is <strong>unaudited</strong>. A seal that was revoked on chain can only be seen with the chain check.
+    </p>
+    <details>
+      <summary>How to check by hand</summary>
+      <pre>
+1. sha256(document) must equal document.sha256 in the proof.
+2. leaf = keccak256(0x00 || sha256). For a batch, root is folded from leaf with each
+   path step p as node = keccak256(0x01 || smaller || larger), smaller/larger by byte order.
+   Path length must be ceil(log2(count)); leaves are padded by repeating the last leaf.
+3. signer.id must equal keccak256(abi.encode(keccak256(dailyPk), paperPk)).
+4. digest = keccak256(abi.encode(keccak256("until.v1.seal" or "until.v1.sealForLife"),
+   chainId, contract, signerId, root, count, kind, validUntil, nonce)).
+5. dailyPk (1952 bytes) checks signature.daily (3309 bytes, ML-DSA-65, FIPS 204) over digest.
+   If the seal is for life or has a paper signature, paperPk (32 bytes) checks it
+   (7856 bytes, SLH-DSA-SHA2-128s, FIPS 205) over the same digest.
+Zeros in the box: empty. Letters below the box: a batch path has 20 steps at most.</pre>
+    </details>
+  </section>
+</main>
+
+<script id="until-crypto">__BUNDLE__</script>
+<script>
+// The readable half: reading files, showing the verdict, and the hash of this page itself.
+(function () {
+  'use strict';
+  var V = globalThis.UntilVerify;
+  var $ = function (id) { return document.getElementById(id); };
+  var files = [];
+  var current = null; // { proof, doc }
+
+  // Self hash: sha256 of the whole file with the value of data-self-sha256 replaced by 64 zeros.
+  function zeroedSelfHash(bytes) {
+    var needle = 'data-self-sha256="';
+    var out = new Uint8Array(bytes.length);
+    out.set(bytes);
+    var at = -1;
+    outer: for (var i = 0; i + needle.length + 64 < out.length; i++) {
+      for (var j = 0; j < needle.length; j++) {
+        if (out[i + j] !== needle.charCodeAt(j)) continue outer;
+      }
+      for (var k = 0; k < 64; k++) {
+        var c = out[i + needle.length + k];
+        if (!((c >= 48 && c <= 57) || (c >= 97 && c <= 102))) continue outer;
+      }
+      at = i + needle.length;
+      break;
+    }
+    if (at < 0) return null;
+    for (var z = 0; z < 64; z++) out[at + z] = 48;
+    return V.sha256Hex(out).slice(2);
+  }
+  function showSelf(hash) { $('self-hash').textContent = hash; }
+  function initSelf() {
+    var embedded = document.documentElement.getAttribute('data-self-sha256');
+    showSelf(embedded);
+    fetch(location.href).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
+      var h = zeroedSelfHash(new Uint8Array(buf));
+      if (h && h !== embedded) showSelf(embedded + ' (does not match this copy)');
+    }).catch(function () { /* file:// or no fetch: the check button hashes a copy instead */ });
+  }
+  $('hash-self').addEventListener('click', function () {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.onchange = function () {
+      var f = inp.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        var h = zeroedSelfHash(new Uint8Array(r.result));
+        var embedded = document.documentElement.getAttribute('data-self-sha256');
+        alert(h === embedded
+          ? 'This copy is unmodified. sha256 (self field zeroed): ' + h
+          : 'This copy differs from its own hash. It computes ' + h);
+      };
+      r.readAsArrayBuffer(f);
+    };
+    inp.click();
+  });
+
+  function addFiles(list) {
+    var added = false;
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      if (files.some(function (x) { return x.name === f.name && x.size === f.size; })) continue;
+      files.push(f); added = true;
+    }
+    if (!added) return;
+    renderFileList();
+    tryVerify();
+  }
+  function renderFileList() {
+    var ul = $('filelist');
+    ul.innerHTML = '';
+    files.forEach(function (f) {
+      var li = document.createElement('li');
+      li.textContent = f.name + ' (' + f.size + ' bytes)';
+      ul.appendChild(li);
+    });
+  }
+  function readBytes(f) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(new Uint8Array(r.result)); };
+      r.onerror = function () { reject(new Error('could not read ' + f.name)); };
+      r.readAsArrayBuffer(f);
+    });
+  }
+  function setStatus(html) { $('status').innerHTML = html; }
+
+  async function tryVerify() {
+    var proofFile = files.find(function (f) { return /\.until$/i.test(f.name); });
+    var docFiles = files.filter(function (f) { return !/\.until$/i.test(f.name); });
+    if (!proofFile) {
+      if (docFiles.length) setStatus('<span class="badge neutral">waiting</span> Add the <code>.until</code> proof file too.');
+      return;
+    }
+    var proof;
+    try {
+      proof = JSON.parse(await proofFile.text());
+    } catch (e) {
+      showResult(null, { ok: false, reasons: ['the proof file is not valid JSON: ' + e.message] }, null);
+      return;
+    }
+    if (!docFiles.length) {
+      showResult(proof, { ok: false, reasons: ['add the document file named in the proof (' + ((proof.document && proof.document.name) || '?') + ')'] }, null);
+      return;
+    }
+    var expectedName = proof.document && proof.document.name;
+    var expectedBytes = proof.document && proof.document.bytes;
+    var docFile =
+      docFiles.find(function (f) { return f.name === expectedName; }) ||
+      docFiles.find(function (f) { return f.size === expectedBytes; }) ||
+      (docFiles.length === 1 ? docFiles[0] : null);
+    if (!docFile) {
+      showResult(proof, { ok: false, reasons: ['several documents were dropped; none is named ' + expectedName] }, null);
+      return;
+    }
+    setStatus('<span class="badge neutral">checking</span> ' + (proofFile.name) + ' against ' + docFile.name);
+    var bytes;
+    try { bytes = await readBytes(docFile); } catch (e) { showResult(proof, { ok: false, reasons: [e.message] }, null); return; }
+    var res = V.verify(proof, bytes);
+    current = { proof: proof, doc: bytes };
+    showResult(proof, res, docFile);
+  }
+
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    if (text !== undefined && text !== null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function rows(dl, pairs) {
+    pairs.forEach(function (p) {
+      if (p[1] === null || p[1] === undefined || p[1] === '') return;
+      dl.appendChild(el('dt', p[0]));
+      dl.appendChild(el('dd', String(p[1])));
+    });
+  }
+  function showResult(proof, res, docFile) {
+    $('result').classList.remove('hidden');
+    var verdict = $('verdict');
+    var reasons = $('reasons');
+    reasons.innerHTML = '';
+    verdict.textContent = res.ok ? 'This proof holds for this document.' : 'This proof does not hold.';
+    verdict.className = 'verdict ' + (res.ok ? 'good' : 'bad');
+    res.reasons.forEach(function (r) { reasons.appendChild(el('li', r)); });
+    setStatus('<span class="badge ' + (res.ok ? 'good' : 'bad') + '">' + (res.ok ? 'ok' : 'not ok') + '</span>');
+
+    var details = $('details');
+    details.innerHTML = '';
+    if (proof) {
+      var s = proof.seal || {}, sg = proof.signer || {}, c = proof.chain || {}, d = proof.document || {};
+      var h3a = el('h3', 'Document'); details.appendChild(h3a);
+      var dl1 = el('dl');
+      rows(dl1, [
+        ['name', d.name], ['bytes', d.bytes], ['sha256', d.sha256], ['file checked', docFile ? docFile.name : ''],
+      ]);
+      details.appendChild(dl1);
+      details.appendChild(el('h3', 'Seal'));
+      var dl2 = el('dl');
+      rows(dl2, [
+        ['id', s.id === null ? 'not on chain yet' : s.id],
+        ['root', s.root], ['documents', s.count], ['kind', ['letter', 'document', 'batch'][s.kind] || s.kind],
+        ['for life', s.forLife ? 'yes' : 'no'],
+        ['valid until', s.validUntil ? new Date(s.validUntil * 1000).toISOString().slice(0, 10) : 'never'],
+        ['nonce', s.nonce], ['path steps', (proof.path || []).length],
+      ]);
+      details.appendChild(dl2);
+      details.appendChild(el('h3', 'Signer'));
+      var dl3 = el('dl');
+      rows(dl3, [
+        ['name', sg.name], ['id', sg.id],
+        ['daily key', 'ML-DSA-65, lattice, 1952-byte public key'],
+        ['paper key', 'SLH-DSA-SHA2-128s, hash, 32-byte public key, 24 words on paper'],
+        ['daily signature', proof.signature && proof.signature.daily ? 'present, checked above' : 'missing'],
+        ['paper signature', proof.signature && proof.signature.paper ? 'present, checked above' : 'none'],
+      ]);
+      details.appendChild(dl3);
+
+      var auth = V.getAuthorityStatus(sg);
+      if (auth && auth.type !== 'original') {
+        var h3auth = el('h3', 'Signing authority');
+        details.appendChild(h3auth);
+        var dlAuth = el('dl');
+        if (auth.type === 'rotated') {
+          rows(dlAuth, [
+            ['since epoch', auth.epoch],
+            ['new daily key', auth.newDailyPk],
+          ]);
+          details.appendChild(dlAuth);
+          details.appendChild(el('p', 'The daily key was replaced by the paper key.', 'limits'));
+        } else if (auth.type === 'appointed') {
+          rows(dlAuth, [
+            ['sealed by a clerk', auth.clerkPk],
+            ['appointed until', auth.until ? new Date(auth.until * 1000).toISOString().replace('T', ' ').slice(0, 19) + ' UTC' : 'never'],
+            ['for at most', auth.maxDocuments + ' documents'],
+          ]);
+          details.appendChild(dlAuth);
+          details.appendChild(el('p', 'Whether the clerk was dismissed later, only the chain can say.', 'limits'));
+        } else {
+          details.appendChild(dlAuth);
+        }
+      }
+
+
+
+      details.appendChild(el('h3', 'Chain'));
+      var dl4 = el('dl');
+      rows(dl4, [
+        ['chain', c.id === 196 ? '196 (X Layer)' : c.id === 1952 ? '1952 (X Layer test)' : c.id],
+        ['contract', c.contract], ['transaction', c.tx], ['block', c.block],
+        ['time', c.time ? new Date(c.time * 1000).toISOString().replace('T', ' ').slice(0, 19) + ' UTC' : ''],
+      ]);
+      details.appendChild(dl4);
+      var raw = el('details');
+      raw.appendChild(el('summary', 'The proof file as dropped'));
+      raw.appendChild(el('pre', JSON.stringify(proof, null, 2)));
+      details.appendChild(raw);
+
+      var canChain = proof.seal && proof.seal.id !== null && proof.seal.id !== undefined;
+      $('chainbox').classList.toggle('hidden', !canChain);
+      $('chain-result').textContent = '';
+      if (proof.chain && proof.chain.id === 1952) $('rpc').value = 'https://testrpc.xlayer.tech/terigon';
+      if (proof.chain && proof.chain.id !== 196 && proof.chain.id !== 1952) $('rpc').value = '';
+    }
+  }
+
+  $('check-chain').addEventListener('click', async function () {
+    if (!current) return;
+    var btn = $('check-chain');
+    btn.disabled = true;
+    $('chain-result').textContent = 'asking the chain...';
+    try {
+      var r = await V.verifyOnChain(current.proof, $('rpc').value.trim());
+      $('chain-result').innerHTML = '';
+      var badge = el('span', r.ok ? 'on chain: ' + r.stateName : 'on chain: ' + r.stateName, 'badge ' + (r.ok ? 'good' : 'bad'));
+      $('chain-result').appendChild(badge);
+      if (r.reasons && r.reasons.length) $('chain-result').appendChild(el('span', ' ' + r.reasons.join('; ')));
+    } catch (e) {
+      $('chain-result').textContent = 'could not ask the chain: ' + e.message;
+    }
+    btn.disabled = false;
+  });
+
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
+  });
+  drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') $('files').click(); });
+  $('files').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+  initSelf();
+})();
+</script>
+</body>
+</html>

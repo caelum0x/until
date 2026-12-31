@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNTIL, the first press</title>
+<style>
+  @font-face { font-family: Newsreader; src: url(data:font/woff2;base64,__SERIF__) format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: Inter; src: url(data:font/woff2;base64,__SANS__) format("woff2"); font-weight: 100 900; }
+  :root { color-scheme: light dark; --desk: #e9e3d8; --desk-2: #dcd4c6; --high: #f1ece2; --sheet: #fdfaf3; --on: #1d1b18; --soft: #6a6257; --ink: #1d1b18; --muted: #675f54; --line: #cfc5b3; --wax: #a5231d;
+    --serif: Newsreader, Georgia, serif; --sans: Inter, system-ui, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+  @media (prefers-color-scheme: dark) { :root { --desk: #1a1815; --desk-2: #13110f; --high: #221f1b; --sheet: #f4efe4; --ink: #efe9dd; --muted: #a39a8c; --line: #3a352d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; color: var(--ink); font: 400 15px/1.5 var(--sans); background: radial-gradient(130% 70vh at 50% 90px, var(--high) 0, var(--desk) 58%, var(--desk-2) 100%) no-repeat var(--desk-2); }
+  main { width: min(560px, 100%); margin: 0 auto; padding: 40px 28px 56px; }
+  h1 { font: 400 42px/1.02 var(--serif); letter-spacing: -.022em; margin: 0 0 24px; }
+  .sheet { position: relative; margin: 0 -8px; padding: 30px 28px 92px; background: var(--sheet); color: var(--on); border-radius: 3px; font: 400 20.5px/1.5 var(--serif); letter-spacing: -.004em; box-shadow: 0 1px 0 #fff inset, 0 1px 2px #5a4a3022, 0 18px 36px -16px #5a4a3055; }
+  .sheet p { margin: 0 0 16px; } .sheet p:last-child { margin: 0; }
+  #deploy { appearance: none; border: 0; background: none; padding: 0; margin: -66px auto 0; position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; font: 500 16px/1.3 var(--sans); color: var(--ink); }
+  #deploy svg { display: block; filter: drop-shadow(0 8px 10px #4a0d0a4d) drop-shadow(0 1px 1px #4a0d0a88); transition: transform 90ms ease-out, filter 90ms ease-out; }
+  #deploy:hover svg { transform: rotate(-2deg); } #deploy:active svg { transform: translateY(2px) scale(.985); filter: drop-shadow(0 3px 4px #4a0d0a55); }
+  #deploy:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; border-radius: 8px; }
+  #deploy:disabled { cursor: default; } #deploy:disabled svg { transform: none; filter: saturate(.75) drop-shadow(0 3px 4px #4a0d0a44); }
+  #deploy-label { margin-top: 10px; }
+  #status { margin: 14px auto 0; min-height: 24px; max-width: 46ch; text-align: center; color: var(--muted); overflow-wrap: anywhere; } #status strong { color: var(--ink); font-weight: 600; }
+  .slip { margin: 22px -8px 0; padding: 18px 20px; background: var(--sheet); color: var(--on); border-radius: 3px; box-shadow: 0 1px 2px #5a4a3022, 0 12px 24px -16px #5a4a3055; }
+  .slip h2 { font: 400 24px/1.15 var(--serif); letter-spacing: -.01em; margin: 0 0 12px; }
+  dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; margin: 0; font-size: 14px; } dt { color: var(--soft); } dd { margin: 0; overflow-wrap: anywhere; }
+  .mono { font: 13px/1.5 var(--mono); }
+  .slip button { appearance: none; border: 1px solid #cfc5b3; background: none; color: var(--on); border-radius: 6px; padding: 5px 12px; margin-left: 8px; font: 500 13px/1.3 var(--sans); cursor: pointer; } .slip a { color: inherit; }
+  .slip p { margin: 12px 0 0; font-size: 14px; color: var(--soft); }
+  details { margin: 34px 0 0; color: var(--muted); font-size: 14px; } summary { cursor: pointer; } details dl { margin-top: 12px; } details dt { color: inherit; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The first press is yours.</h1>
+  <div class="sheet">
+    <p>This puts the book of seals on X Layer. Every letter people send to 2050 gets its line in there.</p>
+    <p>It belongs to nobody. It holds no money. Nobody can change it afterwards, not even us.</p>
+  </div>
+  <button id="deploy" type="button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="132" height="132"><defs><filter id="wax" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="9" result="d"/><feGaussianBlur in="d" stdDeviation="2.4" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant=".5" specularExponent="34" lighting-color="#ffd9cf" result="s"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="s" in2="d" operator="in" result="s2"/><feDiffuseLighting in="b" surfaceScale="4" diffuseConstant="1.05" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting><feComposite in="d" in2="l" operator="arithmetic" k1="1.08" k2=".06" k3="0" k4="0" result="m"/><feComposite in="s2" in2="m" operator="arithmetic" k1="0" k2=".55" k3=".86"/></filter></defs><g filter="url(#wax)"><path d="M60 5c14-1 24 6 33 13 11 7 20 17 21 31 2 13-1 25-8 36-6 11-15 21-28 26-13 4-27 5-39-1C27 105 16 96 10 84 4 72 4 58 8 46 12 33 20 22 31 14 40 8 49 6 60 5z" fill="#a01d17"/></g><g fill="none" stroke-width="2.6"><circle cx="59.2" cy="59.2" r="36" stroke="#5b0b08" opacity=".75"/><circle cx="60.9" cy="60.9" r="36" stroke="#e0685c" opacity=".55"/><circle cx="60" cy="60" r="36" stroke="#8c1712"/></g><g text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="28" font-weight="600" letter-spacing="-.5"><text x="59.1" y="68.6" fill="#520906" opacity=".9">2050</text><text x="60.9" y="70.4" fill="#e8796d" opacity=".75">2050</text><text x="60" y="69.5" fill="#85140f">2050</text></g></svg><span id="deploy-label">Put it there</span></button>
+  <div id="status" role="status" aria-live="polite">Your wallet asks you once more before anything happens.</div>
+
+  <section class="slip hidden" id="purse">
+    <h2 id="purse-title"></h2>
+    <dl><dt>Your address</dt><dd id="purse-address"></dd><dt>In it now</dt><dd id="purse-has"></dd><dt>This press costs</dt><dd id="purse-cost"></dd></dl>
+    <p>Send OKB to this address, and choose the network X Layer. 0.01 OKB is enough for the press and about 500 letters. This page keeps looking and tells you when it is there.</p>
+  </section>
+
+  <section class="slip hidden" id="success">
+    <h2>It stands.</h2>
+    <dl id="result-dl"></dl>
+    <p>Send the first address to Claude. Everything else happens by itself.</p>
+  </section>
+
+  <details>
+    <summary>For the careful</summary>
+    <dl>
+      <dt>Network</dt><dd>X Layer, number 196</dd>
+      <dt>Contract</dt><dd>SealBook, __BYTECODE_SIZE__ bytes, no owner, no upgrade</dd>
+      <dt>Fingerprint</dt><dd class="mono">__BYTECODE_HASH__</dd>
+      <dt>Signatures</dt><dd>ML-DSA-65 and SLH-DSA, checked by the chain itself</dd>
+      <dt>Checked by others</dt><dd>not yet, unaudited</dd>
+    </dl>
+  </details>
+</main>
+<script>
+(function () {
+  'use strict';
+  var BYTECODE = '__BYTECODE__';
+  var RUNTIME = '__RUNTIME__'; // what must stand at the address afterwards, byte for byte
+  var SENT = 'until.deploy.196.__BYTECODE_HASH__'; // the transaction already sent from this browser
+  var CHAIN_ID = 196;
+  var CHAIN_HEX = '0xc4';
+  var RPC_URL = 'https://rpc.xlayer.tech';
+  var EXPLORER = 'https://www.okx.com/web3/explorer/xlayer';
+  var LOOK_EVERY = 6000; // ms between two looks into an empty wallet
+  var SEL_MAX_DOCUMENTS = '0x9596401d'; // MAX_DOCUMENTS()
+
+  var $ = function (id) { return document.getElementById(id); };
+  /** Parts are text; a pair ['b' or 'mono', text] is shown strong or in fixed type. Nothing from outside is ever read as markup. */
+  function setStatus(parts, cls) {
+    var box = $('status');
+    box.textContent = '';
+    (Array.isArray(parts) ? parts : [parts]).forEach(function (part) {
+      if (Array.isArray(part)) box.appendChild(el(part[0] === 'b' ? 'strong' : 'span', part[1], part[0] === 'mono' ? 'mono' : ''));
+      else box.appendChild(document.createTextNode(part));
+    });
+    box.className = cls || '';
+  }
+  function label(text) { $('deploy-label').textContent = text; }
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    if (text !== undefined && text !== null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function errorMessage(err) {
+    if (err && err.code === 4001) return 'You cancelled the request in your wallet.';
+    if (err && err.code === -32002) return 'A request is already pending in your wallet. Open it and continue.';
+    if (err && err.message) return err.message;
+    return String(err);
+  }
+  function formatOkb(wei) {
+    var v = BigInt(wei);
+    var whole = v / 1000000000000000000n;
+    var frac = v % 1000000000000000000n;
+    if (frac === 0n) return whole.toString() + ' OKB';
+    var s = frac.toString().padStart(18, '0').replace(/0+$/, '');
+    return whole.toString() + '.' + s.slice(0, 7) + ' OKB';
+  }
+  async function rpcCall(url, method, params) {
+    var res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method: method, params: params || [] })
+    });
+    var body = await res.json();
+    if (body.error) throw new Error(body.error.message || JSON.stringify(body.error));
+    return body.result;
+  }
+  async function ensureChain(eth) {
+    var current = await eth.request({ method: 'eth_chainId' });
+    if (Number(BigInt(current)) === CHAIN_ID) return;
+    try {
+      await eth.request({
+        method: 'wallet_switchEthereumChain',
+        params: [{ chainId: CHAIN_HEX }]
+      });
+    } catch (err) {
+      var missing = err && (err.code === 4902 || (err.data && err.data.originalError && err.data.originalError.code === 4902));
+      if (!missing) throw err;
+      await eth.request({
+        method: 'wallet_addEthereumChain',
+        params: [{
+          chainId: CHAIN_HEX,
+          chainName: 'X Layer Mainnet',
+          nativeCurrency: { name: 'OKB', symbol: 'OKB', decimals: 18 },
+          rpcUrls: [RPC_URL],
+          blockExplorerUrls: [EXPLORER]
+        }]
+      });
+    }
+    var after = await eth.request({ method: 'eth_chainId' });
+    if (Number(BigInt(after)) !== CHAIN_ID) throw new Error('Wallet is still not on X Layer Mainnet (196).');
+  }
+  /** Asks until the chain answers. A failing connection is no answer: once sent, a second deployment is never offered. */
+  async function waitForReceipt(hash) {
+    var misses = 0;
+    for (;;) {
+      try {
+        var r = await rpcCall(RPC_URL, 'eth_getTransactionReceipt', [hash]);
+        if (r && r.blockNumber) return r;
+        misses = 0;
+      } catch (err) {
+        misses++;
+      }
+      setStatus([['b', 'Sent. '], misses > 2 ? 'The chain does not answer right now, still asking. ' : 'Waiting for the chain. ', ['mono', hash]]);
+      await new Promise(function (resolve) { setTimeout(resolve, 2500); });
+    }
+  }
+  async function retry(what) {
+    for (var i = 0; ; i++) {
+      try { return await what(); } catch (err) {
+        if (i >= 20) throw err;
+        await new Promise(function (resolve) { setTimeout(resolve, 2000); });
+      }
+    }
+  }
+  function remember(hash) { try { localStorage.setItem(SENT, hash); } catch (e) { /* private window */ } }
+  function remembered() { try { return localStorage.getItem(SENT); } catch (e) { return null; } }
+  function copyRow(text, id) {
+    var row = el('div');
+    var code = el('span', text, 'mono');
+    code.id = id;
+    var btn = el('button', 'Copy');
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1400); });
+    });
+    row.appendChild(code);
+    row.appendChild(btn);
+    return row;
+  }
+  function renderSuccess(r) {
+    $('success').classList.remove('hidden');
+    var dl = $('result-dl');
+    dl.innerHTML = '';
+    function pair(k, v) {
+      dl.appendChild(el('dt', k));
+      dl.appendChild(el('dd', v));
+    }
+    dl.appendChild(el('dt', 'address'));
+    var ddAddr = el('dd');
+    ddAddr.appendChild(copyRow(r.address, 'contract-address'));
+    dl.appendChild(ddAddr);
+    dl.appendChild(el('dt', 'transaction'));
+    var ddTx = el('dd');
+    var txLink = el('a', r.txHash, 'mono');
+    txLink.href = EXPLORER + '/tx/' + r.txHash;
+    txLink.target = '_blank'; txLink.rel = 'noopener';
+    ddTx.appendChild(txLink);
+    dl.appendChild(ddTx);
+    pair('cost', formatOkb(r.cost));
+    pair('checked', 'the code at this address is the code of this page');
+  }
+
+  /** From a sent transaction to a checked contract. Used after sending and after a reload. */
+  async function finish(txHash) {
+    var receipt = await waitForReceipt(txHash);
+    if (receipt.status !== '0x1') {
+      try { localStorage.removeItem(SENT); } catch (e) { /* private window */ }
+      var reverted = new Error('The chain refused the transaction. No contract was made, only the gas is spent.');
+      reverted.over = true;
+      throw reverted;
+    }
+    var address = receipt.contractAddress;
+    if (!address) throw new Error('The receipt names no contract address.');
+    var code = await retry(function () { return rpcCall(RPC_URL, 'eth_getCode', [address, 'latest']).then(function (c) { if (!c || c === '0x') throw new Error('No code at the new address yet.'); return c; }); });
+    if (code.toLowerCase() !== RUNTIME.toLowerCase()) throw new Error('The code at ' + address + ' is not the code on this page. Do not use it.');
+    var maxDocs = BigInt(await retry(function () { return rpcCall(RPC_URL, 'eth_call', [{ to: address, data: SEL_MAX_DOCUMENTS }, 'latest']); }));
+    if (maxDocs !== 1000000n) throw new Error('MAX_DOCUMENTS returned ' + maxDocs.toString() + ', expected 1000000.');
+    var usedGas = BigInt(receipt.gasUsed);
+    var price = receipt.effectiveGasPrice ? BigInt(receipt.effectiveGasPrice) : BigInt(await retry(function () { return rpcCall(RPC_URL, 'eth_gasPrice', []); }));
+    renderSuccess({ address: address, txHash: txHash, from: receipt.from, usedGas: usedGas, cost: usedGas * price, maxDocs: maxDocs });
+    setStatus([['b', 'On the chain and checked.']], 'good');
+    label('Done');
+  }
+
+  /** Not enough in the wallet: say so before the wallet does, show where to send it, and keep looking. */
+  var looking = 0;
+  function showPurse(from, has, cost) {
+    $('purse').classList.remove('hidden');
+    $('purse-title').textContent = has >= cost ? 'There it is.' : has === 0n ? 'Your wallet is empty on X Layer.' : 'That is not quite enough.';
+    if ($('purse-address').dataset.of !== from) { $('purse-address').dataset.of = from; $('purse-address').textContent = ''; $('purse-address').appendChild(copyRow(from, 'purse-from')); }
+    $('purse-has').textContent = formatOkb(has);
+    $('purse-cost').textContent = 'about ' + formatOkb(cost);
+  }
+  function keepLooking(from, cost) {
+    clearInterval(looking);
+    looking = setInterval(async function () {
+      try {
+        var has = BigInt(await rpcCall(RPC_URL, 'eth_getBalance', [from, 'latest']));
+        showPurse(from, has, cost);
+        if (has >= cost) { clearInterval(looking); setStatus([['b', 'It has arrived. '], 'Press the seal.']); }
+      } catch (err) { /* the chain did not answer this time, the next look comes */ }
+    }, LOOK_EVERY);
+  }
+
+  async function lookAfter(txHash) {
+    var btn = $('deploy');
+    btn.disabled = true;
+    label('Sent');
+    try {
+      await finish(txHash);
+    } catch (err) {
+      setStatus([['b', err.over ? 'Not on the chain. ' : 'Sent, but not checked. '], errorMessage(err), ' ', ['mono', txHash]], 'bad');
+      // Only a transaction the chain refused may be tried again; everything else is looked at, not repeated.
+      btn.disabled = !err.over;
+      label(err.over ? 'Put it there' : 'Sent');
+    }
+  }
+
+  $('deploy').addEventListener('click', async function () {
+    var btn = $('deploy');
+    if (!window.ethereum) {
+      setStatus([['b', 'No wallet found. '], 'Open this page in a browser with a wallet, such as OKX Wallet or MetaMask, and try again.'], 'bad');
+      return;
+    }
+    var eth = window.ethereum;
+    var txHash = null;
+    btn.disabled = true;
+    label('One moment');
+    try {
+      setStatus('Your wallet opens. Say yes there.');
+      var accounts = await eth.request({ method: 'eth_requestAccounts' });
+      if (!accounts || !accounts.length) throw new Error('The wallet returned no account.');
+      var from = accounts[0];
+
+      setStatus('Looking for X Layer.');
+      await ensureChain(eth);
+
+      setStatus('Asking what it costs.');
+      var estGas = BigInt(await rpcCall(RPC_URL, 'eth_estimateGas', [{ from: from, data: BYTECODE }]));
+      var gas = estGas * 12n / 10n;
+      var price = BigInt(await rpcCall(RPC_URL, 'eth_gasPrice', []));
+
+      var most = gas * price, has = BigInt(await rpcCall(RPC_URL, 'eth_getBalance', [from, 'latest']));
+      if (has < most) {
+        showPurse(from, has, most);
+        keepLooking(from, most);
+        setStatus([['b', 'Nothing was sent. '], 'It needs a little OKB first.']);
+        btn.disabled = false;
+        label('Put it there');
+        return;
+      }
+      clearInterval(looking);
+      $('purse').classList.add('hidden');
+      setStatus(['It costs about ', ['b', formatOkb(estGas * price)], '. Say yes in your wallet.']);
+      // The chain id travels with the request, so a network changed in between is refused by the wallet.
+      txHash = await eth.request({ method: 'eth_sendTransaction', params: [{ from: from, data: BYTECODE, gas: '0x' + gas.toString(16), chainId: CHAIN_HEX }] });
+      remember(txHash);
+    } catch (err) {
+      setStatus([['b', 'Nothing was sent. '], errorMessage(err)], 'bad');
+      btn.disabled = false;
+      label('Put it there');
+      return;
+    }
+    await lookAfter(txHash);
+  });
+
+  // A page closed or reloaded after sending goes on waiting for the same transaction.
+  var open = remembered();
+  if (open && /^0x[0-9a-fA-F]{64}$/.test(open)) lookAfter(open);
+})();
+</script>
+</body>
+</html>
