@@ -1,0 +1,12 @@
+/* What it costs: one list, no boxes, nothing that shouts */
+.prices { margin: 0; border-top: 1px solid var(--line-strong); }
+.prices div { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.prices dt { font-size: 15px; color: var(--muted); }
+.prices dd { margin: 0; text-align: right; font: 400 23px/1.2 var(--serif); letter-spacing: -.012em; }
+.prices small { display: block; margin-top: 4px; font: 400 13px/1.4 var(--sans); letter-spacing: 0; color: var(--muted); }
+.nobody { margin: 20px 0 0; font: 400 20px/1.4 var(--serif); color: var(--wax); }
+.law-sheet { min-height: 0; margin-bottom: 26px; padding: 26px 26px 24px; cursor: default; }
+.law-sheet p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--on-sheet-soft); }
+.law-sheet p + p { margin-top: 12px; }
+.law-sheet .law-number { font: 400 clamp(38px, 11vw, 54px)/1.02 var(--serif); letter-spacing: -.025em; color: var(--on-sheet); }
+.price .gas a { color: inherit; }

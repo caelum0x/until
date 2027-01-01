@@ -1,0 +1,26 @@
+{
+  "source": "https://www.govinfo.gov/app/collection/plaw",
+  "congress": 119,
+  "readAt": "2027-01-01",
+  "last": 162,
+  "read": 161,
+  "pages": 3199,
+  "signed": 161,
+  "keys": {
+    "RSA 2048, SHA-256": 161
+  },
+  "holds": 161,
+  "certificateEnded": 0,
+  "certificatesEnd": [
+    "2027-03-11",
+    "2027-03-19"
+  ],
+  "holdUntil": {
+    "2035": 161
+  },
+  "missing": [
+    155
+  ],
+  "failed": [],
+  "unsigned": []
+}

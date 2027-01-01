@@ -2,8 +2,8 @@
 import type { Lang } from '../../text.ts';
 
 export const PUBLIC_LINKS: Record<Lang, [string, string][]> = {
-  en: [['/work', 'Your work'], ['/wall', 'Wall'], ['/judges', 'For judges']],
-  tr: [['/work', 'Çalışman'], ['/wall', 'Duvar'], ['/judges', 'Jüri için']],
+  en: [['/work', 'Your work'], ['/wall', 'Wall'], ['/price', 'Price'], ['/judges', 'For judges']],
+  tr: [['/work', 'Çalışman'], ['/wall', 'Duvar'], ['/price', 'Fiyat'], ['/judges', 'Jüri için']],
 };
 
 export const WALL = {

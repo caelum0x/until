@@ -60,6 +60,9 @@ export async function walkWork({ chromium, at, contract, ok, shots, label }) {
   ok(await send({ record: '{"v":1}', proof: {} }) === 400 && await send("x".repeat(70_000)) === 413, "work: rubbish and floods are refused");
   const else_ = id === "1" ? "999" : "1"; // in the whole walk the first seal is a letter
   ok(await (await fetch(`${at}/v1/work/${else_}`)).json() === null && (await fetch(`${at}/s/${else_}/badge.svg`)).status === 404, "work: what is no work has no record and no badge");
+  await page.goto(`${at}/#/price`); await page.locator(".law-number").waitFor(); await snap("5-price");
+  const laws = JSON.parse(readFileSync(new URL("../src/data/laws.json", import.meta.url))), sheet = await page.locator(".law-sheet").innerText();
+  ok(sheet.includes(String(laws.read)) && sheet.includes(String(laws.signed)) && await page.locator(".prices div").count() === 4, "price: four prices, and the laws as they were counted");
   ok(!faults.length, `work: no fault in the browser${faults.length ? ": " + faults.join(" | ") : ""}`);
   await browser.close();
 }

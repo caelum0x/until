@@ -12,6 +12,7 @@ import { PUBLIC_LINKS } from './components/wall/words.ts';
 const WallPage = lazy(() => import('./pages/WallPage.tsx').then((m) => ({ default: m.WallPage })));
 const SealPage = lazy(() => import('./pages/SealPage.tsx').then((m) => ({ default: m.SealPage })));
 const WorkPage = lazy(() => import('./pages/WorkPage.tsx').then((m) => ({ default: m.WorkPage })));
+const PricePage = lazy(() => import('./pages/PricePage.tsx').then((m) => ({ default: m.PricePage })));
 const JudgesPage = lazy(() => import('./pages/JudgesPage.tsx').then((m) => ({ default: m.JudgesPage })));
 
 function useRoute(): string {
@@ -64,6 +65,7 @@ function Shell() {
   else if (path === '/wall') page = <WallPage />;
   else if (/^\/wall\/\d+$/.test(path)) page = <SealPage key={path} id={path.slice('/wall/'.length)} />;
   else if (path === '/work') page = <WorkPage />;
+  else if (path === '/price') page = <PricePage />;
   else if (path === '/judges') page = <JudgesPage />;
   else if (path !== '/' && path !== '') page = (
     <div className="narrow page stack">
