@@ -1,5 +1,7 @@
 # UNTIL
 
+[![sealed on X Layer](https://until.ereboslab.com/s/18/badge.svg)](https://until.ereboslab.com/s/18)
+
 **Signatures that still hold in 2050.** https://until.ereboslab.com
 
 Every signature we put under a contract today has an end date. The American standards office gives up RSA, ECDSA and EdDSA after 2030 and forbids them after 2035 ([NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547)). A house is sold for longer than that. So is a diploma earned, and a letter to your child written.
