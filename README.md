@@ -56,3 +56,9 @@ Or press the attacks on [the page for judges](https://until.ereboslab.com/#/judg
 Nothing is locked until 2050: we prove who signed what, and when. A name is what somebody typed, not who they are. Nobody from outside has audited this. We attacked it ourselves, found three holes in the contract and twelve in the app, and closed them before it went onto the chain. No mathematics is certain for ever, which is why a seal for life uses two kinds. How long OKX takes no gas is up to OKX.
 
 MIT. Parts by others: [THIRD_PARTY_NOTICES](until-core/THIRD_PARTY_NOTICES.md).
+
+## Check it yourself
+- The running contract is this source: [exact match at Sourcify](https://repo.sourcify.dev/196/0xaa622e398cf3844b891306678203565ec88986b0).
+- Every seal on X Layer's explorer, with its own line on the post-quantum signature: [the token page](https://web3.okx.com/explorer/x-layer/evm/token/0xaa622e398cf3844b891306678203565ec88986b0).
+- One press, no file needed: [the official PDF of the Constitution of the United States, 44 years short](https://until.ereboslab.com/#/office/constitution).
+- Seals 1 to 17 are our own tests. The wall says so and we do not count them.

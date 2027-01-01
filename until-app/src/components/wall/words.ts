@@ -9,7 +9,8 @@ export const PUBLIC_LINKS: Record<Lang, [string, string][]> = {
 export const WALL = {
   en: {
     title: 'The wall', real: 'On X Layer.', practice: 'Practice book, not X Layer yet.',
-    lead: (n: string) => `${n} sealed. No text is shown, only that it was sealed.`, one: '1 sealed. No text is shown, only that it was sealed.',
+    lead: 'No text is shown, only that it was sealed.', nobody: 'Nobody else has sealed anything yet. You could be the first.',
+    oursTitle: (n: number) => `${n} more ${n === 1 ? 'is' : 'are'} our own, made while building and testing. We do not count ${n === 1 ? 'it' : 'them'}.`, ours: 'Our own test', test: 'An attack tried on the page for judges', onExplorer: 'The same on X Layer’s explorer', theTx: 'This transaction', theToken: 'All seals of the contract', writeYours: 'Write yours',
     empty: 'Nothing has been sealed on this chain yet.', write: 'Write the first letter', older: 'Older', loading: 'Reading the chain…', failed: 'The chain does not answer.', again: 'Try again',
     letter: 'Letter', document: 'Document', folder: (n: number) => `Folder of ${n}`, revoked: 'taken back', noName: 'No name',
     seal: (id: string) => `Seal ${id}`, back: 'Back to the wall', missing: 'There is no seal with this number.',
@@ -22,7 +23,8 @@ export const WALL = {
   },
   tr: {
     title: 'Duvar', real: 'X Layer üzerinde.', practice: 'Deneme defteri, henüz X Layer değil.',
-    lead: (n: string) => `${n} mühür. Metin gösterilmez, yalnız mühürlendiği.`, one: '1 mühür. Metin gösterilmez, yalnız mühürlendiği.',
+    lead: 'Metin gösterilmez, yalnız mühürlendiği.', nobody: 'Bizden başka kimse henüz mühürlemedi. İlk sen olabilirsin.',
+    oursTitle: (n: number) => `${n} mühür daha var: yaparken ve denerken kendimiz bastık. Saymıyoruz.`, ours: 'Kendi denememiz', test: 'Jüri sayfasında denenen bir saldırı', onExplorer: 'Aynısı X Layer’ın gezgininde', theTx: 'Bu işlem', theToken: 'Sözleşmenin bütün mühürleri', writeYours: 'Sen de yaz',
     empty: 'Bu zincirde henüz hiçbir şey mühürlenmedi.', write: 'İlk mektubu yaz', older: 'Daha eskiler', loading: 'Zincir okunuyor…', failed: 'Zincir yanıt vermiyor.', again: 'Yeniden dene',
     letter: 'Mektup', document: 'Belge', folder: (n: number) => `${n} dosyalık klasör`, revoked: 'geri alındı', noName: 'Adsız',
     seal: (id: string) => `Mühür ${id}`, back: 'Duvara dön', missing: 'Bu numarada bir mühür yok.',

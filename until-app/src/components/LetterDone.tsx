@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useMemo, useState } from 'react';
 import { useI18n, formatDate } from '../i18n.tsx';
 import { saveLetter, type LetterRecord } from '../lib/store/repo.ts';
 import { letterFileJson, letterFileName, verifyLetter, firstLineOf } from '../lib/until/letter.ts';
-import { downloadText, shareFile } from '../lib/share/download.ts';
+import { copyText, downloadText, shareFile } from '../lib/share/download.ts';
 import { countryOptions } from '../lib/countries.ts';
 import { Envelope } from './letter/Envelope.tsx';
 import { WORDS } from './letter/words.ts';
@@ -32,7 +32,7 @@ export const LetterDone = forwardRef<HTMLDivElement, Props>(function LetterDone(
   useEffect(() => { // ready before it is asked for: iOS only shares what is there at the touch
     if (!rec) return;
     let alive = true;
-    letterPicture(firstLineOf(rec.text)).then((b) => { if (alive) setPicture(b); }, (e) => console.error('picture', e));
+    letterPicture(firstLineOf(rec.text), location.host).then((b) => { if (alive) setPicture(b); }, (e) => console.error('picture', e));
     return () => { alive = false; };
   }, [rec]);
 
@@ -46,8 +46,9 @@ export const LetterDone = forwardRef<HTMLDivElement, Props>(function LetterDone(
 
   async function send() {
     if (!rec) return;
-    const blob = picture ?? await letterPicture(firstLineOf(rec.text));
-    await shareFile(blob, 'until-2050.png', 'until', '');
+    const blob = picture ?? await letterPicture(firstLineOf(rec.text), location.host);
+    const address = chainMode === 'relay' ? `${location.origin}/s/${rec.proof.seal.id}` : location.origin; // the seal, never the text
+    if (await shareFile(blob, 'until-2050.png', 'until', address) === 'downloaded') await copyText(address);
     setSent(true);
   }
 

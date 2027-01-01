@@ -41,7 +41,7 @@ body { background: radial-gradient(130% 70vh at 50% 90px, var(--desk-high) 0, va
 .settled .after { opacity: 1; transform: none; }
 .writes { position: relative; top: 30px; height: 0; margin: 0; font: italic 400 18px/1.4 var(--serif); color: var(--muted); animation: writes 420ms 1700ms var(--ease) both; }
 @keyframes writes { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-.settled .writes { display: none; }
+.envelope.written ~ .writes, .settled .writes { display: none; }
 .settled .sealed-title { animation: said 240ms var(--ease) both; }
 @keyframes said { from { opacity: 0; transform: translateY(5px); } }
 .facts { margin: 46px 0 26px; border-top: 1px solid var(--line); font-size: 14px; text-align: left; }

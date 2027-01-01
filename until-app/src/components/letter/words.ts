@@ -35,6 +35,8 @@ interface Words {
   how: string;
   failed: string;
   first: string;
+  /** In the browser inside TikTok or Instagram a page can keep nothing. */
+  outside: string;
 }
 
 const ON_PHONE: Record<Lang, Words> = {
@@ -42,7 +44,7 @@ const ON_PHONE: Record<Lang, Words> = {
     title: 'Write to 2050.',
     to: { child: 'My child', myself: 'Myself', everyone: 'Everybody' },
     toLabel: 'Who is it for?',
-    empty: 'What should they know about tonight?',
+    empty: 'What should they know about today?',
     letter: 'Your letter',
     seal: 'Seal it',
     under: 'Stays on this phone. No account.',
@@ -56,7 +58,7 @@ const ON_PHONE: Record<Lang, Words> = {
     keep: 'Keep the letter',
     kept: 'Kept',
     send: 'Send the first line to somebody',
-    sent: 'Picture is ready',
+    sent: 'Picture is ready, its address is copied',
     back: '24 words are the only way back.',
     backWhy: 'Lose this phone and they prove that it was you. Write them on paper.',
     backDo: 'Show me the words',
@@ -70,12 +72,13 @@ const ON_PHONE: Record<Lang, Words> = {
     how: 'Nothing here is locked until 2050. We prove who signed what, and when. Unaudited.',
     failed: 'The seal did not hold. Your letter is still here.',
     first: 'Write a few words first.',
+    outside: 'Open this page in Safari or Chrome. Inside this app you can not keep the letter.',
   },
   tr: {
     title: '2050’ye yaz.',
     to: { child: 'Çocuğuma', myself: 'Kendime', everyone: 'Herkese' },
     toLabel: 'Kime?',
-    empty: 'Bu geceden ne bilsinler?',
+    empty: 'Bugünden ne bilsinler?',
     letter: 'Mektubun',
     seal: 'Mühürle',
     under: 'Bu telefonda kalır. Hesap yok.',
@@ -89,7 +92,7 @@ const ON_PHONE: Record<Lang, Words> = {
     keep: 'Mektubu sakla',
     kept: 'Saklandı',
     send: 'İlk satırını birine gönder',
-    sent: 'Resim hazır',
+    sent: 'Resim hazır, adresi kopyalandı',
     back: 'Geri dönmenin tek yolu 24 kelime.',
     backWhy: 'Telefonu kaybedersen senin yazdığını onlar kanıtlar. Kâğıda yaz.',
     backDo: 'Kelimeleri göster',
@@ -103,6 +106,7 @@ const ON_PHONE: Record<Lang, Words> = {
     how: 'Burada hiçbir şey 2050’ye kadar kilitli değil. Kim, neyi, ne zaman imzaladı, onu kanıtlarız. Bağımsız denetimden geçmedi.',
     failed: 'Mühür tutmadı. Mektubun hâlâ burada.',
     first: 'Önce birkaç kelime yaz.',
+    outside: 'Bu sayfayı Safari ya da Chrome’da aç. Bu uygulamanın içinde mektup saklanamaz.',
   },
 };
 

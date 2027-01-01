@@ -21,7 +21,8 @@ export interface TxStatus {
 }
 
 export interface SealView {
-  seal: SealRecord;
+  /** ours, test and tx are said by our server only */
+  seal: SealRecord & { ours?: boolean; test?: boolean; tx?: string | null };
   signer: (Pick<SignerRecord, 'signerId' | 'name' | 'classYear' | 'tokenId'> & { paperPk?: string }) | null;
 }
 
@@ -31,6 +32,8 @@ export interface ShownSeal {
   count: number; kind: number; forLife: boolean; revoked: boolean;
   /** given by the sealer, not signed */
   name: string;
+  /** Said by our server only: made by us, made by a visitor trying an attack, and the transaction on X Layer. */
+  ours?: boolean; test?: boolean; tx?: string | null;
 }
 
 /** What the chain knows of a signer: the number the next message must carry, and how often the key was replaced. */
@@ -57,6 +60,8 @@ export interface Health {
   contract?: string;
   /** Only our server says these, from its own settings. */
   relay?: string;
+  /** the wallet that sends, and pays nothing: X Layer takes no gas from it */
+  sender?: string;
   source?: string;
   seals?: number;
 }
@@ -76,7 +81,7 @@ export interface ChainClient {
   clerk(signerId: string, clerkPkHash: string): Promise<ClerkState | null>;
   health(): Promise<Health>;
   /** Newest first; `before` is a seal number, 0 for the newest. */
-  list(before: number, limit: number): Promise<{ items: ShownSeal[]; total: number }>;
+  list(before: number, limit: number): Promise<{ items: ShownSeal[]; total: number; ours?: number }>;
 }
 
 export interface StateStore {

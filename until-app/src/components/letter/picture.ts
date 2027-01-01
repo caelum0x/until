@@ -25,7 +25,7 @@ function lines(c: CanvasRenderingContext2D, text: string, width: number, most: n
   return [...out.slice(0, most - 1), `${out[most - 1].replace(/[.,;:!?]?$/, '')} …`];
 }
 
-export async function letterPicture(firstLine: string): Promise<Blob> {
+export async function letterPicture(firstLine: string, address: string): Promise<Blob> {
   await Promise.all([document.fonts.load('italic 400 76px Newsreader', firstLine), document.fonts.load('600 64px Newsreader', '2050')]);
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -63,6 +63,7 @@ export async function letterPicture(firstLine: string): Promise<Blob> {
   for (const [dx, dy, ink] of [[-2, -2, '#520906e6'], [2, 2, '#e8796dbf'], [0, 0, '#85140f']] as const) { c.fillStyle = ink; c.fillText('2050', W / 2 + dx, mid + 22 + dy); }
   c.letterSpacing = '0px';
 
-  c.font = '500 54px Newsreader, Georgia, serif'; c.fillStyle = '#1d1b18'; c.fillText('until', W / 2, 1712);
+  c.font = '500 54px Newsreader, Georgia, serif'; c.fillStyle = '#1d1b18'; c.fillText('until', W / 2, 1700);
+  c.font = '400 34px Newsreader, Georgia, serif'; c.fillStyle = '#6b6459'; c.fillText(address, W / 2, 1760);
   return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('no picture'))), 'image/png'));
 }

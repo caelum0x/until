@@ -57,6 +57,7 @@ function Shell() {
   let page = <LetterPage />;
   if (path === '/kept') page = <KeptPage />;
   else if (path === '/office') page = <OfficePage />;
+  else if (path === '/office/constitution') page = <OfficePage key="sample" sample />;
   else if (path === '/office/clerks') page = <ClerksPage />;
   else if (path === '/office/clerk') page = <ClerkPage />;
   else if (path === '/wall') page = <WallPage />;

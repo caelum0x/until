@@ -46,12 +46,15 @@ export async function walkPublic({ chromium, at, home, ok, shots, letter, label 
     await snap("judges");
     await page.getByRole("button", { name: "Türkçe" }).click(); await page.getByText("Jüri için.").waitFor(); await snap("judges-tr"); await page.getByRole("button", { name: "English" }).click();
 
-    await page.goto(`${at}/#/wall`); await page.locator(".wall a").first().waitFor();
-    const wall = await words(), ids = await page.locator(".wall a").evaluateAll((l) => l.map((e) => Number(e.hash.split("/").pop())));
-    ok(ids.every((id, i) => i === 0 || id < ids[i - 1]) && ids.length > 0, `${label}: ${ids.length} envelopes, newest first`);
+    // what others sealed stands open; our own and the attacks tried on the page for judges lie below, closed, and are named as that
+    const openOwn = async () => { await page.locator(".wall a").first().waitFor({ state: "attached" }); const own = page.locator("details.own"); if (await own.count() && !(await own.evaluate((e) => e.open))) await own.locator("summary").click(); };
+    await page.goto(`${at}/#/wall`); await openOwn();
+    const wall = await words(), groups = await page.locator("ul.wall").evaluateAll((l) => l.map((u) => [...u.querySelectorAll("a")].map((e) => Number(e.hash.split("/").pop())))), ids = groups.flat();
+    ok(groups.every((g) => g.every((id, i) => i === 0 || id < g[i - 1])) && ids.length > 0, `${label}: ${ids.length} envelopes, newest first`);
     ok(!letter || !letter.split("\n").some((line) => wall.includes(line)), `${label}: the wall shows no word of a letter`);
     const listed = await (await fetch(`${at}/v1/seals?limit=48`)).json();
-    ok(listed.items.every((s) => Object.keys(s).sort().join() === "count,forLife,id,kind,name,revoked,root,sealedAt,signerId,validUntil"), `${label}: the list gives public parts only`);
+    ok(listed.items.every((s) => Object.keys(s).sort().join() .replace(",ours", "").replace(",test,tx", "") === "count,forLife,id,kind,name,revoked,root,sealedAt,signerId,validUntil"), `${label}: the list gives public parts only`);
+    if (!listed.standin && listed.items[0]?.test !== undefined) ok(listed.items.filter((s) => s.name === "Judges page test").every((s) => s.test) && listed.ours >= listed.items.filter((s) => s.ours || s.test).length, `${label}: an attack tried by a visitor is never counted as use`);
     await snap("wall");
     await page.locator(".wall a").first().click(); await page.getByText("This seal stands.").waitFor();
     ok(/signature on the record is real/.test(await words()), `${label}: an envelope opens its check, signature verified in the browser`);
@@ -60,7 +63,7 @@ export async function walkPublic({ chromium, at, home, ok, shots, letter, label 
     ok(true, `${label}: another file is told apart`);
     await snap("seal");
     await page.getByRole("button", { name: "Türkçe" }).click(); await snap("seal-tr"); await page.getByRole("button", { name: "English" }).click();
-    await page.emulateMedia({ colorScheme: "dark" }); await page.goto(`${at}/#/wall`); await page.locator(".wall a").first().waitFor(); await snap("wall-dark");
+    await page.emulateMedia({ colorScheme: "dark" }); await page.goto(`${at}/#/wall`); await openOwn(); await snap("wall-dark");
     ok(faults.length === 0, `${label}: no fault in the browser ${faults.slice(0, 2).join(" | ")}`);
   } finally { await browser.close(); }
 }

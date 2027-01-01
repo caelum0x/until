@@ -8,6 +8,7 @@ import { toHex } from '../lib/until/bytes.ts';
 import { sha256Of } from '../lib/until/worker-client.ts';
 import { lookAt, type Looked } from '../components/wall/look.ts';
 import { WALL } from '../components/wall/words.ts';
+import { tokenPage, txPage } from '../lib/explorer.ts';
 
 export function SealPage({ id }: { id: string }) {
   const { lang } = useI18n();
@@ -15,6 +16,8 @@ export function SealPage({ id }: { id: string }) {
   const { chain, mode, error } = useChain();
   const [seen, setSeen] = useState<Looked | null | 'failed' | undefined>(undefined);
   const [file, setFile] = useState<boolean | null>(null);
+  const [contract, setContract] = useState('');
+  useEffect(() => { chain?.config().then((c) => setContract(c.contract), (e) => console.warn('config', e)); }, [chain]);
   useEffect(() => {
     if (chain) lookAt(chain, id).then(setSeen, (e) => { console.warn('seal', e); setSeen('failed'); });
   }, [chain, id]);
@@ -40,7 +43,8 @@ export function SealPage({ id }: { id: string }) {
     <div className="desk">
       {back}
       <h1 className={`letter-title${broken || seen.state !== 'good' ? ' wrong' : ''}`}>{broken ? w.sigBad : seen.state === 'good' ? w.good : seen.state === 'revoked' ? w.taken : w.over}</h1>
-      <p className="chain-line">{w.seal(id)} · {mode === 'relay' ? w.real : w.practice}</p>
+      <p className="chain-line">{w.seal(id)} · {mode === 'relay' ? w.real : w.practice}{seal.test ? ` ${w.test}.` : seal.ours ? ` ${w.ours}.` : ''}</p>
+      {seal.kind === 0 && <a className="main-button" href="#/">{w.writeYours}</a>}
       <dl className="facts">
         <div><dt>{w.when}</dt><dd>{formatDate(seal.sealedAt, lang)}</dd></div>
         <div><dt>{w.what}</dt><dd>{seal.kind === 0 ? w.letter : seal.kind === 1 ? w.document : w.folder(seal.count)}{seal.forLife ? ` · ${w.forLife}` : ''}</dd></div>
@@ -55,6 +59,9 @@ export function SealPage({ id }: { id: string }) {
         {seen.key && <li>{seen.key === 'first' ? w.keyFirst : seen.key === 'present' ? w.keyPresent : w.keyOther}{seen.replaced ? ` ${w.keyOld}` : ''}</li>}
         <li>{w.nameNote}</li>
       </ul>
+      {mode === 'relay' && contract && (
+        <p className="small-print">{w.onExplorer}: {seal.tx && <><a href={txPage(seal.tx)} rel="noreferrer">{w.theTx}</a> · </>}<a href={tokenPage(contract)} rel="noreferrer">{w.theToken}</a></p>
+      )}
       {seal.count === 1 ? (
         <label className="main-button file-button">
           {w.file}

@@ -72,6 +72,7 @@ export async function fold(sheet: Sheet, envelope: HTMLElement, signed: Promise<
     play(flap, [{ transform: 'rotateX(178deg)' }, { transform: 'rotateX(0)' }], 300, 860, BOUNCE);
     await Promise.all([new Promise((r) => setTimeout(r, 1130)), signed]);
     stage.remove();
+    envelope.classList.add('written'); // it is written: the quiet line under it goes
     seal.getAnimations().forEach((a) => a.cancel());
     await play(seal, [{ transform: 'translate(-50%,-18px) scale(1.2)', opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: 'translate(-50%,0) scale(1)', opacity: 1 }], 170, 0, FALL).finished;
     if (typeof navigator !== 'undefined') navigator.vibrate?.(14);

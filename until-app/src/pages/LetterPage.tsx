@@ -13,6 +13,9 @@ import { myKeys, wordsAreOnPaper, wordsToWrite } from '../lib/keys.ts';
 const DRAFT = 'until.draft';
 const TO: Recipient[] = ['child', 'myself', 'everyone'];
 
+/** The browser inside TikTok, Instagram or Facebook forgets everything when it closes. */
+const INSIDE = /Instagram|musical_ly|BytedanceWebview|TikTok|FBAN|FBAV/i.test(navigator.userAgent);
+
 const now = () => Math.floor(Date.now() / 1000);
 const readDraft = () => { try { return sessionStorage.getItem(DRAFT) ?? ''; } catch { return ''; } };
 const keepDraft = (text: string) => { try { if (text) sessionStorage.setItem(DRAFT, text); else sessionStorage.removeItem(DRAFT); } catch { /* private mode */ } };
@@ -109,6 +112,7 @@ export function LetterPage() {
   return (
     <div className="desk">
       <h1 className="letter-title">{w.title}</h1>
+      {INSIDE && <p className="told inside" role="note">{w.outside}</p>}
       <div className="to-row" role="radiogroup" aria-label={w.toLabel}>
         {TO.map((r) => <button key={r} type="button" role="radio" aria-checked={to === r} onClick={() => setTo(r)}>{w.to[r]}</button>)}
       </div>

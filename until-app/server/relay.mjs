@@ -4,7 +4,7 @@
 import http from 'node:http';
 import { gzipSync } from 'node:zlib';
 import { readFile, writeFile, mkdir, rename, stat } from 'node:fs/promises';
-import { createReadStream } from 'node:fs';
+import { createReadStream, readFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -163,6 +163,25 @@ function wallSummary(item) {
   };
 }
 
+const OURS = JSON.parse(readFileSync(new URL('./ours.json', import.meta.url), 'utf8'));
+const OWN = new Set(OURS.signers.map((x) => x.toLowerCase()));
+const TEST_NAME = 'Judges page test'; // src/components/judges/attacks.ts seals under this name when a visitor presses an attack
+/** Ours: made by us. Test: made by a visitor who pressed an attack on the page for judges. Neither is use. */
+const whose = (s) => ({ ours: real?.contract.toLowerCase() === OURS.contract && (Number(s.id) <= OURS.upTo || OWN.has(String(s.signerId).toLowerCase())), test: s.name === TEST_NAME });
+const counted = { upTo: 0, own: 0 };
+let counting = Promise.resolve(0);
+/** How many of all seals are ours or tests. A seal never changes its signer, so each one is looked at once. */
+function ownSeals(total) { return (counting = counting.then(() => countOwn(total), () => countOwn(total))); } // one after another, or a seal is counted twice
+async function countOwn(total) {
+  while (counted.upTo < total) {
+    const { items } = await chain.list(Math.min(total, counted.upTo + 48) + 1, Math.min(48, total - counted.upTo));
+    if (!items.length) break;
+    counted.own += items.filter((s) => { const w = whose(s); return w.ours || w.test; }).length;
+    counted.upTo = Math.max(...items.map((s) => Number(s.id)));
+  }
+  return counted.own;
+}
+
 /** A name the filter holds back is left out, wherever it would be shown. */
 const shownName = (said) => { const name = plainName(said); return name && !moderationReason(name) ? name : ''; };
 
@@ -173,7 +192,8 @@ async function handleApi(req, res, url) {
   if (req.method === 'GET' && p === '/v1/health') {
     const { chainId, contract, standin } = chain.config;
     // Addresses come from this server's own settings: the relay as its origin only, never a path or a password.
-    const deployed = real ? { relay: new URL(real.relay).origin } : {};
+    const origin = real ? new URL(real.relay) : null, sender = /^0x[0-9a-fA-F]{40}$/.test(process.env.UNTIL_WALLET ?? '') ? process.env.UNTIL_WALLET : null;
+    const deployed = { ...(origin?.hostname.includes('.') ? { relay: origin.origin } : {}), ...(sender ? { sender } : {}) }; // a name inside this server helps nobody
     const source = /^https:\/\//.test(process.env.UNTIL_SOURCE_URL ?? '') ? { source: process.env.UNTIL_SOURCE_URL } : {};
     return sendJson(res, 200, { ...(await chain.health()), standin, chainId, contract, ...deployed, ...source, wall: mem.wall.filter(wallVisible).length });
   }
@@ -183,7 +203,7 @@ async function handleApi(req, res, url) {
     const before = Math.max(0, Math.trunc(Number(url.searchParams.get('before')) || 0));
     const limit = Math.min(48, Math.max(1, Math.trunc(Number(url.searchParams.get('limit')) || 24)));
     const { items, total } = await chain.list(before, limit);
-    return sendJson(res, 200, { items: items.map((s) => ({ ...s, name: shownName(s.name) })), total });
+    return sendJson(res, 200, { items: items.map((s) => ({ ...s, name: shownName(s.name), ...whose(s), tx: mem.bySeal?.[s.id] ?? null })), total, ours: await ownSeals(total) });
   }
 
   if (req.method === 'POST' && p === '/v1/send') {
@@ -232,7 +252,7 @@ async function handleApi(req, res, url) {
     const known = leaf && isHex(leaf) ? mem.index[seal.id]?.[leaf] ?? (seal.count === 1 && leaf === seal.root.toLowerCase() ? [] : null) : null;
     const byHash = seal.sealedBy ? toHex(keccak(fromHex0x(seal.sealedBy))) : null;
     return sendJson(res, 200, {
-      seal,
+      seal: { ...seal, ...whose({ ...seal, name: signer?.name }), tx: mem.bySeal?.[seal.id] ?? null },
       signer: signer && { signerId: signer.signerId, name: shownName(signer.name), classYear: signer.classYear, tokenId: signer.tokenId, dailyPk: signer.dailyPk ?? seal.sealedBy, paperPk: signer.paperPk },
       config: chain.config,
       path: known,
@@ -355,6 +375,7 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.pdf': 'application/pdf',
   '.mp4': 'video/mp4',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
@@ -375,11 +396,31 @@ async function film(req, res, filePath) {
   createReadStream(filePath, { start: from, end: to }).on('error', () => res.destroy()).pipe(res);
 }
 
+const SITE = process.env.UNTIL_SITE || 'https://until.ereboslab.com';
+const html = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+/** /s/<id>: what a messenger shows of a seal, and the way on for a person. Nothing of a letter is here: the server never saw it. */
+async function sendShort(res, id) {
+  const on = `/#/wall/${id}`;
+  let title = 'A seal on X Layer', line = 'Anyone can check it, in any browser, also without us.';
+  try {
+    const s = await chain.seal(id);
+    if (!s) return res.writeHead(302, { location: on, 'cache-control': 'no-store' }).end();
+    const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(s.sealedAt * 1000));
+    title = s.kind === 0 ? 'Somebody wrote a letter to 2050.' : s.kind === 1 ? 'A document, sealed to last.' : `${s.count} documents, sealed to last.`;
+    line = `Sealed on ${day}. ${s.kind === 0 ? 'Write yours, it takes a minute.' : line}`;
+  } catch (e) { console.warn('short address', e?.message); } // the chain is slow: the person still gets on
+  const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${html(title)}</title><meta name="description" content="${html(line)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="until"><meta property="og:title" content="${html(title)}"><meta property="og:description" content="${html(line)}"><meta property="og:url" content="${SITE}/s/${id}"><meta property="og:image" content="${SITE}/card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="refresh" content="0; url=${on}"></head><body><p><a href="${on}">${html(title)}</a></p></body></html>`;
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; base-uri 'none'; frame-ancestors 'none'" });
+  res.end(body);
+}
+
 async function serveStatic(req, res, url) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return fail(res, 405, 'bad-args', 'method not allowed');
   let p = decodeURIComponent(url.pathname);
   const seal = /^\/s\/(\d{1,78})(?:\/|$)/.exec(p); // the short address on a printed paper: the check of that seal, in the reader's own browser
-  if (seal) { res.writeHead(302, { location: `/#/wall/${seal[1]}`, 'cache-control': 'no-store' }); return res.end(); }
+  if (seal) return sendShort(res, seal[1]);
   if (p === '/' || p === '') p = '/index.html';
   if (p === '/docs') p = '/docs/index.html';
   const safe = path.normalize(p).replace(/^(\.\.[/\\])+/, '');

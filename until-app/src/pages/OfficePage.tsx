@@ -31,7 +31,10 @@ type Desk = One | Many | Old | null;
 
 const bytesOf = async (f: File) => new Uint8Array(await f.arrayBuffer());
 
-export function OfficePage() {
+/** Signed by the Government Publishing Office with RSA 2048; a work of the United States government, free for everybody. */
+const SAMPLE = '/constitution.pdf';
+
+export function OfficePage({ sample = false }: { sample?: boolean }) {
   const { lang } = useI18n();
   const w = OFFICE[lang], common = WORDS[lang], clerks = CLERKS[lang];
   const [post, setPost] = useState<Post | null>(null); // the office this phone is a clerk of
@@ -50,6 +53,20 @@ export function OfficePage() {
   const [words, setWords] = useState('');
   const [showWords, setShowWords] = useState(false);
   const paper = useRef<HTMLDivElement>(null), envelope = useRef<HTMLDivElement>(null), signing = useRef<Promise<Proof[]> | null>(null);
+
+  async function takeSample() {
+    setNote('');
+    setBusy(w.reading);
+    try {
+      const res = await fetch(SAMPLE);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await take([new File([await res.blob()], w.sampleName, { type: 'application/pdf' })]);
+    } catch (e) {
+      console.error('sample', e);
+      setNote(w.failed);
+    } finally { setBusy(''); }
+  }
+  useEffect(() => { if (sample) void takeSample(); }, []); // the short way from the page for judges
 
   async function take(files: File[]) {
     setNote('');
@@ -193,13 +210,14 @@ export function OfficePage() {
   }
 
   if (desk?.kind === 'one') {
+    const end = Number(desk.reading.signature?.signer?.cert?.notAfter ?? 0), ended = end > 0 && end < Date.now() / 1000 ? end : 0;
     const { reading: r, report } = desk, short = yearsShort(must, r.policy, thisYear), counts = r.verdict === 'short' || r.verdict === 'weak' || r.verdict === 'lasts';
     return (
       <div className="desk">
         <h1 className="letter-title">{w[r.verdict]}</h1>
         <Paper ref={paper}>
           <p className="paper-name">{plainText(desk.file.name)}</p>
-          {r.signature && <p className="paper-facts">{w.signed(r.when ? formatDate(r.when, lang) : w.whenUnknown, r.who)}<br />{r.method}{r.verdict === 'changed' ? `, ${w.added}` : r.verdict === 'broken' ? '' : `, ${w.same}`}{r.others > 0 && <><br />{w.more(r.others)}</>}</p>}
+          {r.signature && <p className="paper-facts">{w.signed(r.when ? formatDate(r.when, lang) : w.whenUnknown, r.who)}<br />{r.method}{r.verdict === 'changed' ? `, ${w.added}` : r.verdict === 'broken' ? '' : `, ${w.same}`}{r.others > 0 && <><br />{w.more(r.others)}</>}{ended && <><br />{w.ended(new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(ended * 1000))}</>}</p>}
         </Paper>
         {counts && <>
           <p className="short-number" aria-live="polite">{short > 0 ? w.years(short) : w.noYears}</p>
@@ -210,6 +228,7 @@ export function OfficePage() {
           : <label className="for-life"><input type="checkbox" checked={forLife} onChange={(e) => wantForLife(e.target.checked)} />{w.forLife}</label>}
         {forLife && lifeWords !== null && <div className="sheet form-sheet life-words"><label>{clerks.lifeWords}<textarea value={lifeWords} onChange={(e) => setLifeWords(e.target.value)} rows={5} autoComplete="off" autoCapitalize="none" spellCheck={false} /></label></div>}
         {note && <p className="seal-under told" role="alert">{note}</p>}
+        {desk.file.name === w.sampleName && <p className="small-print">{w.sample}</p>}
         <Found report={report} reading={r} />
         <button type="button" className="quiet" onClick={() => again(false)}>{w.next}</button>
       </div>
@@ -240,6 +259,7 @@ export function OfficePage() {
       <Taker key={String(folder)} folder={folder} busy={busy} onFiles={take} title={busy || (desk?.kind === 'old' ? w.needPaperHow(desk.name) : folder ? w.folderDrop : w.drop)} how={folder ? '' : desk?.kind === 'old' ? w.dropHow : w.or} any={desk?.kind === 'old'} />
       <p className={`seal-under${note ? ' told' : ''}`} role={note ? 'alert' : undefined}>{note || (folder ? w.folderUnder : w.under)}</p>
       <button type="button" className="quiet" onClick={() => (desk ? again(false) : again(!folder))}>{desk ? w.next : folder ? w.ask : w.folder}</button>
+      {!desk && !folder && <button type="button" className="quiet" disabled={!!busy} onClick={() => void takeSample()}>{w.take}</button>}
       {!desk && <a className="quiet link" href={post ? '#/office/clerk' : '#/office/clerks'}>{post ? clerks.forOffice(post.appointment.name || clerks.unnamed) : clerks.clerks}</a>}
     </div>
   );
