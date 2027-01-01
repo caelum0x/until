@@ -4,13 +4,15 @@
 
 **Signatures that still hold in 2050.** https://until.ereboslab.com
 
-Every signature we put under a contract today has an end date. The American standards office gives up RSA, ECDSA and EdDSA after 2030 and forbids them after 2035 ([NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547)). A house is sold for longer than that. So is a diploma earned, and a letter to your child written.
+We read all **161 public laws of the 119th United States Congress** that [govinfo.gov](https://www.govinfo.gov/app/collection/plaw) has online, 3,199 pages. Every one is signed with RSA 2048. The American standards office gives that mathematics up after 2030 and forbids it after 2035 ([NIST IR 8547](https://doi.org/10.6028/NIST.IR.8547)). A law is made for longer than that. So is a house sale, a diploma, and a letter to your child. Count them yourself: `cd until-app && npm ci && node scripts/laws.mjs`, one law a second.
+
+[The film, 63 seconds](https://until.ereboslab.com/film.mp4)
 
 UNTIL puts a seal on it that was made to last, and X Layer remembers when.
 
 - **For everybody:** write a letter to 2050, press the wax. No account, no wallet, no coin.
 - **For offices:** drop a signed PDF. It says how many years its signature is short. One press seals it, or a folder of a thousand.
-- **For developers:** [until-press](https://github.com/caelum0x/until-press) puts a contract on X Layer for free, from Claude, Codex or the command line.
+- **For developers:** [seal a commit](https://until.ereboslab.com/#/work). Anybody can type a git date, nobody can type X Layer's. You get the sign above for your README. And [until-press](https://github.com/caelum0x/until-press) puts a contract on X Layer for free, from Claude, Codex or the command line.
 
 ## It stands on X Layer
 
@@ -63,4 +65,5 @@ MIT. Parts by others: [THIRD_PARTY_NOTICES](until-core/THIRD_PARTY_NOTICES.md).
 - The running contract is this source: [exact match at Sourcify](https://repo.sourcify.dev/196/0xaa622e398cf3844b891306678203565ec88986b0).
 - Every seal on X Layer's explorer, with its own line on the post-quantum signature: [the token page](https://web3.okx.com/explorer/x-layer/evm/token/0xaa622e398cf3844b891306678203565ec88986b0).
 - One press, no file needed: [the official PDF of the Constitution of the United States, 44 years short](https://until.ereboslab.com/#/office/constitution).
-- Seals 1 to 17 are our own tests. The wall says so and we do not count them.
+- Every seal made by us is named as ours on the wall and is not counted. The list: [`until-app/server/ours.json`](until-app/server/ours.json).
+- What it costs, and what a seal costs us: [the price page](https://until.ereboslab.com/#/price). Nobody has paid yet.
