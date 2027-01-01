@@ -20,6 +20,7 @@ import { isSalt, letterBytes } from '../src/lib/until/letter.ts';
 import { isCountryCode } from '../src/lib/countries.ts';
 import { mailbox } from './office.mjs';
 import { moderationReason, MODERATION_MESSAGES } from './moderation.mjs';
+import { workDesk } from './work.mjs';
 import { plainName } from '../src/lib/until/names.ts';
 
 const ROOT = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
@@ -82,10 +83,11 @@ function saveState() {
 
 const real = realFromEnv();
 let chain; // made after the state is loaded
-let office;
+let office, work;
 function openChain() {
   chain = real ? realChain(mem, real) : practiceChain(mem, STANDIN_CHAIN, { ceiling: DAILY_GAS_CEILING, costs: GAS_PER_CALL });
   office = mailbox(chain);
+  work = workDesk({ chain, dir: path.join(DATA_DIR, 'work'), held: (name) => moderationReason(name) === 'word', sendJson, fail });
 }
 
 // Behind our own proxy every visitor would share one address and one limit. The proxy writes the address it saw at
@@ -407,6 +409,8 @@ async function sendShort(res, id) {
     if (!s) return res.writeHead(302, { location: on, 'cache-control': 'no-store' }).end();
     const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(s.sealedAt * 1000));
     title = s.kind === 0 ? 'Somebody wrote a letter to 2050.' : s.kind === 1 ? 'A document, sealed to last.' : `${s.count} documents, sealed to last.`;
+    const sealed = s.kind === 1 ? await work.of(id) : null;
+    if (sealed) title = `${sealed.work.repo.slice('github.com/'.length)}: this commit was there.`;
     line = `Sealed on ${day}. ${s.kind === 0 ? 'Write yours, it takes a minute.' : line}`;
   } catch (e) { console.warn('short address', e?.message); } // the chain is slow: the person still gets on
   const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${html(title)}</title><meta name="description" content="${html(line)}">
@@ -443,7 +447,7 @@ async function serveStatic(req, res, url) {
     'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
   };
   if (ext === '.html') {
-    headers['content-security-policy'] = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://rpc.xlayer.tech; frame-ancestors 'none'; base-uri 'self'";
+    headers['content-security-policy'] = "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://rpc.xlayer.tech https://api.github.com https://raw.githubusercontent.com; frame-ancestors 'none'; base-uri 'self'";
   }
   if ((req.headers['accept-encoding'] || '').includes('gzip') && data.length > 1024) {
     headers['content-encoding'] = 'gzip';
@@ -476,6 +480,7 @@ const server = http.createServer(async (req, res) => {
   let url;
   try {
     url = addressOf(req);
+    if (await work.handle(req, res, url, ipOf(req))) return;
     if (url.pathname.startsWith('/v1/')) return await handleApi(req, res, url);
     return await serveStatic(req, res, url);
   } catch (e) {

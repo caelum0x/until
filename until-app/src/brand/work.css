@@ -1,0 +1,11 @@
+/* Seal your work: made of the letter's own parts */
+.work-facts small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; overflow-wrap: anywhere; }
+.work-facts { margin-top: 20px; }
+.work-facts .saw dt, .work-facts .saw dd { color: var(--ink); font-weight: 600; }
+.work .form-sheet input::placeholder { color: var(--on-sheet-soft); opacity: .6; }
+.badge-row { margin: 0 0 14px; } .badge-row img { display: block; height: 24px; width: auto; }
+.line-code { margin: 0 0 16px; padding: 14px 16px; background: var(--sheet); color: var(--on-sheet); border-radius: 3px; font: 400 12.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.key-note { border-top: 1px solid var(--line); margin: 22px 0 8px; padding: 16px 0 4px; font-size: 14px; line-height: 1.5; }
+.key-note p { margin: 0 0 8px; }
+.work .seal-button:disabled { opacity: .75; cursor: progress; }
+.work .two { gap: 28px; } .work .two .quiet { width: auto; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }

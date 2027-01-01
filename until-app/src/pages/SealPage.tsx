@@ -6,6 +6,8 @@ import { officeCode } from '../lib/until/codes.ts';
 import { documentLeaf } from '../lib/until/hash.ts';
 import { toHex } from '../lib/until/bytes.ts';
 import { sha256Of } from '../lib/until/worker-client.ts';
+import { WorkPart } from '../components/work/WorkPart.tsx';
+import '../brand/work.css';
 import { lookAt, type Looked } from '../components/wall/look.ts';
 import { WALL } from '../components/wall/words.ts';
 import { tokenPage, txPage } from '../lib/explorer.ts';
@@ -62,6 +64,7 @@ export function SealPage({ id }: { id: string }) {
         <div className="tall"><dt>{w.key}</dt><dd className="mono">{officeCode(seal.signerId)}</dd></div>
         <div className="tall"><dt>{w.hash}</dt><dd className="mono">{seal.root}</dd></div>
       </dl>
+      {seal.kind === 1 && seal.count === 1 && mode === 'relay' && <WorkPart id={seal.id} root={seal.root} signerId={seal.signerId} sealedAt={seal.sealedAt} />}
       <h2 className="part">{w.here}</h2>
       <ul className="lines">
         <li className={broken ? 'wrong' : ''}>{seen.signature === 'holds' ? w.sigGood : broken ? w.sigBad : w.sigUnseen}</li>

@@ -14,6 +14,7 @@ import { letterBytes } from "../src/lib/until/letter.ts";
 import { walkClerks } from "./walk-clerks.mjs";
 import { walkPublic } from "./walk-public.mjs";
 import { walkTruth } from "./walk-truth.mjs";
+import { walkWork } from "./walk-work.mjs";
 const APP = fileURLToPath(new URL("..", import.meta.url)), CORE = fileURLToPath(new URL("../../until-core", import.meta.url));
 const NODE = 8661, RELAY = 8662, WEB = 8663, PRACTICE = 8664, home = mkdtempSync(join(tmpdir(), "until-way-"));
 const KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80", FROM = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"; // anvil's first public test account
@@ -44,6 +45,8 @@ try {
   };
   ok(health.standin === false && health.contract === contract && health.balance_ok, "the server says: real chain, this contract, the relay can pay");
 
+  if (process.env.ONLY === "work") { await walkWork({ chromium: engine, at, contract, ok, shots: process.env.SHOTS, label: "chain" }); console.log(`${good} good`); stop(); process.exit(); }
+
   // a person
   const b = await engine.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true });
   const page = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "en-GB" })).newPage(), faults = []; page.setDefaultTimeout(20000);
@@ -71,6 +74,7 @@ try {
   // the wall and the page for judges: on the chain, then on a practice server that starts empty
   const chromium = (pw.default ?? pw).chromium;
   await walkPublic({ chromium, at, home, ok, shots: process.env.SHOTS, letter: letter.text, label: "chain" });
+  await walkWork({ chromium: engine, at, contract, ok, shots: process.env.SHOTS, label: "chain" });
   start(process.execPath, ["server/relay.mjs"], APP, { PORT: String(PRACTICE), HOST: "127.0.0.1", UNTIL_DATA: join(home, "practice"), UNTIL_RELAY_URL: "", UNTIL_RPC_URL: "", UNTIL_CONTRACT: "", UNTIL_PER_IP_HOUR: "200" });
   await until(async () => (await fetch(`http://127.0.0.1:${PRACTICE}/v1/health`)).ok, "the practice server");
   await walkPublic({ chromium, at: `http://127.0.0.1:${PRACTICE}`, home, ok, shots: process.env.SHOTS, letter: null, label: "practice" });
