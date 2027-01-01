@@ -1,8 +1,9 @@
 // A signer is two post-quantum key pairs from INTERFACE.md:
 // daily = ML-DSA-65 (FIPS 204), paper = SLH-DSA-SHA2-128s (FIPS 205).
 // signerId = keccak256(abi.encode(keccak256(dailyPk), paperPk)) of the first pair.
-import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
-import { slh_dsa_sha2_128s } from '@noble/post-quantum/slh-dsa.js';
+// Keys, signatures and checks go through X Layer's own kit, so what we sign is what its built-in checks were made for.
+import * as mlDsa from '../xlayer-pqc/ml-dsa/index.js';
+import * as slhDsa from '../xlayer-pqc/slh-dsa/index.js';
 import { keccak } from './hash.ts';
 import { concatBytes, toHex, fromHex0x, randomBytes, bytesToHex, hexToBytes } from './bytes.ts';
 import { newWords, paperSeedFromWords, wordsToEntropy, entropyToWords, normalizeWords } from './words.ts';
@@ -40,17 +41,17 @@ export function signerIdOf(dailyPk: Uint8Array, paperPk: Uint8Array): string {
 
 export function paperFromWords(words: string): KeyPair {
   const seed = paperSeedFromWords(words);
-  const kp = slh_dsa_sha2_128s.keygen(seed);
+  const kp = slhDsa.keygenFromSeed(seed);
   return { publicKey: kp.publicKey, secretKey: kp.secretKey };
 }
 
 export function newDailyKey(): KeyPair {
-  const { publicKey, secretKey } = ml_dsa65.keygen();
+  const { publicKey, secretKey } = mlDsa.generate();
   return { publicKey, secretKey };
 }
 
 export function newSigner(): Signer {
-  const daily = ml_dsa65.keygen();
+  const daily = mlDsa.generate();
   const words = newWords();
   const paper = paperFromWords(words);
   return {
@@ -64,7 +65,7 @@ export function newSigner(): Signer {
 export function signerFromWords(words: string): Signer {
   const cleaned = normalizeWords(words);
   wordsToEntropy(cleaned); // validates checksum
-  const daily = ml_dsa65.keygen();
+  const daily = mlDsa.generate();
   const paper = paperFromWords(cleaned);
   return {
     daily: { publicKey: daily.publicKey, secretKey: daily.secretKey },
@@ -79,15 +80,15 @@ export function wordsFromEntropy(entropy: Uint8Array): string {
 }
 
 export function signDaily(signer: Signer, digest: Uint8Array): Uint8Array {
-  return ml_dsa65.sign(digest, signer.daily.secretKey);
+  return mlDsa.sign(signer.daily.secretKey, digest);
 }
 
 export function signDailyWithKey(daily: KeyPair, digest: Uint8Array): Uint8Array {
-  return ml_dsa65.sign(digest, daily.secretKey);
+  return mlDsa.sign(daily.secretKey, digest);
 }
 
 export function signPaperWithKey(paper: KeyPair, digest: Uint8Array): Uint8Array {
-  return slh_dsa_sha2_128s.sign(digest, paper.secretKey);
+  return slhDsa.sign(paper.secretKey, digest);
 }
 
 export function signPaper(signer: Signer, digest: Uint8Array): Uint8Array {
@@ -97,7 +98,7 @@ export function signPaper(signer: Signer, digest: Uint8Array): Uint8Array {
 export function verifyDaily(dailyPk: Uint8Array, digest: Uint8Array, sig: Uint8Array): boolean {
   try {
     if (dailyPk.length !== DAILY_PK_BYTES || sig.length !== DAILY_SIG_BYTES) return false;
-    return ml_dsa65.verify(sig, digest, dailyPk);
+    return mlDsa.verify(dailyPk, digest, sig);
   } catch {
     return false;
   }
@@ -106,7 +107,7 @@ export function verifyDaily(dailyPk: Uint8Array, digest: Uint8Array, sig: Uint8A
 export function verifyPaper(paperPk: Uint8Array, digest: Uint8Array, sig: Uint8Array): boolean {
   try {
     if (paperPk.length !== PAPER_PK_BYTES || sig.length !== PAPER_SIG_BYTES) return false;
-    return slh_dsa_sha2_128s.verify(sig, digest, paperPk);
+    return slhDsa.verify(paperPk, digest, sig);
   } catch {
     return false;
   }

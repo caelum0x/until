@@ -17,6 +17,15 @@ export function SealPage({ id }: { id: string }) {
   const [seen, setSeen] = useState<Looked | null | 'failed' | undefined>(undefined);
   const [file, setFile] = useState<boolean | null>(null);
   const [contract, setContract] = useState('');
+  const [asked, setAsked] = useState<'asking' | 'yes' | 'no' | 'silent' | null>(null);
+  const ask = seen && typeof seen === 'object' ? seen.ask : null;
+  useEffect(() => {
+    if (!ask || mode !== 'relay') return;
+    let alive = true;
+    setAsked('asking');
+    ask().then((good) => { if (alive) setAsked(good ? 'yes' : 'no'); }, (e) => { console.warn('X Layer', e); if (alive) setAsked('silent'); });
+    return () => { alive = false; };
+  }, [ask, mode]);
   useEffect(() => { chain?.config().then((c) => setContract(c.contract), (e) => console.warn('config', e)); }, [chain]);
   useEffect(() => {
     if (chain) lookAt(chain, id).then(setSeen, (e) => { console.warn('seal', e); setSeen('failed'); });
@@ -56,6 +65,7 @@ export function SealPage({ id }: { id: string }) {
       <h2 className="part">{w.here}</h2>
       <ul className="lines">
         <li className={broken ? 'wrong' : ''}>{seen.signature === 'holds' ? w.sigGood : broken ? w.sigBad : w.sigUnseen}</li>
+        {asked && <li className={asked === 'no' ? 'wrong' : ''} role="status">{w.asked[asked]}</li>}
         {seen.key && <li>{seen.key === 'first' ? w.keyFirst : seen.key === 'present' ? w.keyPresent : w.keyOther}{seen.replaced ? ` ${w.keyOld}` : ''}</li>}
         <li>{w.nameNote}</li>
       </ul>

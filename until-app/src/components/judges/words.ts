@@ -13,7 +13,7 @@ export const JUDGES = {
     rows: {
       money: ['Commercialization', 'Who pays: offices that hand out papers which must stay true after 2030. The first 1,000 papers free, then 49 USDT a month, archives one cent a paper. This is our proposal; nobody has paid yet.', 'Take the Constitution'],
       people: ['User and onchain activity', 'Sealed by other people', 'The wall'],
-      quantum: ['Post-quantum integration', 'The quantum-safe key is the account. Every seal is checked by X Layer’s own built-in checks, and its explorer says so on each transaction.', 'One transaction'],
+      quantum: ['Post-quantum integration', 'The quantum-safe key is the account. We sign with X Layer’s own kit, its built-in checks test every seal, and on each seal’s page your own browser asks those checks again, without our server.', 'One transaction'],
       whole: ['Completeness and user experience', 'A letter in a minute, without wallet or account. The source that runs is the source you read.', 'Exact match at Sourcify'],
     },
     others: (n: number, ours: number) => `${n}. Our own ${ours} test seals are named as ours and not counted.`,
@@ -69,7 +69,7 @@ export const JUDGES = {
     rows: {
       money: ['Ticarileşme', 'Kim öder: 2030’dan sonra da doğru kalması gereken kâğıt veren kurumlar. İlk 1.000 kâğıt ücretsiz, sonra ayda 49 USDT, arşivler kâğıt başına bir sent. Bu bizim önerimiz; henüz kimse ödemedi.', 'Anayasayı dene'],
       people: ['Kullanıcı ve zincir etkinliği', 'Başkalarının bastığı mühür', 'Duvar'],
-      quantum: ['Kuantum sonrası bütünleşme', 'Kuantuma dayanıklı anahtar hesabın kendisidir. Her mührü X Layer’ın yerleşik denetimleri sınar; gezgini bunu her işlemde yazar.', 'Bir işlem'],
+      quantum: ['Kuantum sonrası bütünleşme', 'Kuantuma dayanıklı anahtar hesabın kendisidir. X Layer’ın kendi kitiyle imzalarız, her mührü onun yerleşik denetimleri sınar; her mührün sayfasında tarayıcınız bu denetimlere bir kez daha sorar, sunucumuz olmadan.', 'Bir işlem'],
       whole: ['Tamlık ve kullanım', 'Cüzdansız, hesapsız, bir dakikada mektup. Çalışan kaynak, okuduğunuz kaynaktır.', 'Sourcify’da tam eşleşme'],
     },
     others: (n: number, ours: number) => `${n}. Kendi ${ours} deneme mührümüz bizim diye yazılı ve sayılmıyor.`,
